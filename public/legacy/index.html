@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Futurist Three.js me Lazer</title>
+<style>
+body { margin:0; height:600vh; overflow-x:hidden; font-family: Arial,sans-serif; background:#111; color:white; }
+canvas { display:block; position:fixed; top:0; left:0; z-index:0; }
+.text-section { position:absolute; width:100%; text-align:center; color:#fff; opacity:0; transform: translateY(50px) scale(0.9); transition: opacity 1s ease, transform 1s ease, filter 1s ease; z-index:10; pointer-events:none; text-shadow:0 0 15px rgba(255,255,255,0.5);}
+.visible { opacity:1; transform:translateY(0) scale(1); filter:blur(0);}
+h1 { font-size:3em; margin:15px 0; letter-spacing:1px; color:#ffdd00; }
+p { font-size:1.3em; margin:10px 20px; max-width:700px; margin-left:auto; margin-right:auto; line-height:1.5em; color:#ffffff; }
+.cta-section { position:absolute; top:450vh; width:100%; text-align:center; z-index:15; pointer-events:auto; }
+.cta-section h2 { color:#7fffd4; margin-bottom:10px; text-shadow:0 0 20px rgba(127,255,212,0.6); }
+.cta-section p { max-width:600px; margin:10px auto; color:#d8f9ff; font-size:1.1em; }
+.cta-button { background:linear-gradient(135deg,#ff00ff,#00ffff); border:none; padding:14px 32px; font-size:1.1em; color:#0b0b0b; border-radius:40px; cursor:pointer; box-shadow:0 0 25px rgba(255,0,255,0.4); transition:transform 0.2s ease, box-shadow 0.2s ease; }
+.cta-button:hover { transform:translateY(-4px) scale(1.03); box-shadow:0 0 35px rgba(0,255,255,0.6); }
+#secret-message { position:fixed; bottom:22px; right:22px; background:rgba(0,0,0,0.8); border:1px solid rgba(0,255,255,0.5); padding:12px 18px; border-radius:12px; font-size:0.95em; color:#b9f7ff; display:none; z-index:30; box-shadow:0 0 15px rgba(0,255,255,0.3); }
+.hud { position:fixed; top:20px; left:20px; background:rgba(0,0,0,0.55); border:1px solid rgba(255,215,0,0.3); padding:16px 20px; border-radius:14px; z-index:25; backdrop-filter:blur(6px); box-shadow:0 0 25px rgba(255,255,255,0.1); pointer-events:none; }
+.hud-title { font-size:1.2em; letter-spacing:1px; color:#fff7ae; margin-bottom:12px; text-transform:uppercase; }
+.hud-grid { display:grid; grid-template-columns:repeat(2, auto); gap:8px 18px; font-size:0.95em; color:#fefaca; }
+.hud-item span { color:#7fffd4; font-weight:bold; }
+.progress-track { margin-top:12px; width:200px; height:6px; border-radius:4px; background:rgba(255,255,255,0.15); overflow:hidden; }
+.progress-bar { height:100%; width:0; background:linear-gradient(90deg,#ffdd00,#ff00ff); transition:width 0.3s ease; }
+.instructions-panel { position:fixed; top:100px; right:20px; width:260px; background:rgba(10,10,25,0.7); border:1px solid rgba(127,255,255,0.35); border-radius:18px; padding:18px; color:#d7faff; font-size:0.95em; line-height:1.4; z-index:25; box-shadow:0 0 35px rgba(0,255,255,0.25); backdrop-filter:blur(8px); }
+.instructions-panel h3 { margin-top:0; color:#7fffd4; text-transform:uppercase; letter-spacing:0.8px; font-size:1.05em; }
+.instructions-panel ul { padding-left:18px; margin:8px 0 0; }
+.instructions-panel li { margin-bottom:6px; }
+.help-toggle { position:fixed; bottom:28px; left:28px; background:rgba(0,0,0,0.7); border:1px solid rgba(127,255,212,0.6); color:#7fffd4; font-size:0.95em; padding:10px 14px; border-radius:999px; cursor:pointer; z-index:26; box-shadow:0 0 20px rgba(127,255,212,0.4); transition:transform 0.2s ease, box-shadow 0.2s ease; }
+.help-toggle:hover { transform:translateY(-3px); box-shadow:0 0 28px rgba(127,255,212,0.7); }
+.help-toggle strong { color:#ffdd00; }
+</style>
+</head>
+<body>
+
+<div class="text-section" id="text1" style="top: 50vh;">
+<h1>Miresevini!</h1>
+<p>Kjo është një eksperiencë 3D interaktive krijuar nga <strong>NullSec8</strong>.</p>
+</div>
+<div class="text-section" id="text2" style="top: 150vh;">
+<h1>Ideja e Projektit</h1>
+<p>Eksploroni kubin kryesor, sfondet dhe particle dinamike gjatë scroll-it.</p>
+</div>
+<div class="text-section" id="text3" style="top: 250vh;">
+<h1>Teknologjitë</h1>
+<p>Three.js, JavaScript, CSS dhe HTML5.</p>
+</div>
+<div class="text-section" id="text4" style="top: 350vh;">
+<h1>Pse Ky Website?</h1>
+<p>Demonstrim i vizualizimeve 3D dhe interaktivitetit.</p>
+</div>
+
+<div class="cta-section" id="text5">
+<h2>🛸 Bashkohuni me Flotën NullSec8!</h2>
+<p>Kur gjërat bëhen shumë futuriste, gjithmonë mund të zbarkoni në bazën tonë sekrete. Caktoni kursin për repos, projekte dhe eksperimente të reja.</p>
+<p>Fun fact: nëse dëgjoni zhurmën e lazerëve, provoni të shtypni taste të ndryshme. Robotët tanë kanë humor të çuditshëm.</p>
+<button class="cta-button" id="githubButton">Vizitoni Github-in e NullSec8</button>
+</div>
+
+<div id="secret-message"></div>
+
+<div class="hud" id="hud">
+<div class="hud-title">Telemetry</div>
+<div class="hud-grid">
+    <div class="hud-item">Lasers <span id="statLasers">0</span></div>
+    <div class="hud-item">Aliens <span id="statAliens">0</span></div>
+    <div class="hud-item">Session <span id="statTime">0s</span></div>
+    <div class="hud-item">Autopilot <span id="statAutopilot">OFF</span></div>
+</div>
+<div class="progress-track">
+    <div class="progress-bar" id="scrollProgress"></div>
+</div>
+</div>
+
+<div class="instructions-panel" id="instructionsPanel">
+<h3>Kontrollet</h3>
+<ul>
+    <li>Mouse + scroll: eksploroni hapësirën 3D</li>
+    <li>Klikim: lëshoni lazer nga kubi</li>
+    <li>Dbl-klik canvas: turbo tortë + lazer bonus</li>
+    <li>Tasta <strong>E</strong>, <strong>G</strong>, <strong>P</strong>, <strong>H</strong>: zbuloni sekrete</li>
+</ul>
+<p>Këshillë: mbani sytë te mesazhet sekrete poshtë djathtas.</p>
+</div>
+
+<button class="help-toggle" id="helpToggle">Ndihma <strong>H</strong></button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+
+// === Scene setup ===
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111111);
+scene.fog = new THREE.FogExp2(0x111111, 0.02);
+
+const starField = createStarField();
+scene.add(starField);
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 12;
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+function createStarField(){
+    const starCount = 1600;
+    const positions = new Float32Array(starCount*3);
+    for(let i=0;i<starCount;i++){
+        positions[i*3] = (Math.random()-0.5)*220;
+        positions[i*3+1] = (Math.random()-0.5)*220;
+        positions[i*3+2] = (Math.random()-0.5)*220;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions,3));
+    const material = new THREE.PointsMaterial({ color:0xffffff, size:0.6, transparent:true, opacity:0.85, depthWrite:false });
+    return new THREE.Points(geometry, material);
+}
+
+// === Lights ===
+const ambientLight = new THREE.AmbientLight(0x444444);
+scene.add(ambientLight);
+const spotLight = new THREE.SpotLight(0xffffff, 1);
+spotLight.position.set(0,0,10);
+spotLight.angle = Math.PI/6;
+spotLight.penumbra = 0.3;
+scene.add(spotLight);
+
+// === Main Cube ===
+const mainCube = new THREE.Mesh(
+    new THREE.BoxGeometry(),
+    new THREE.MeshStandardMaterial({ color:0x00ff00, transparent:true, opacity:0.8, emissive:0x00ff00, emissiveIntensity:0.3 })
+);
+scene.add(mainCube);
+
+// === Second heart mesh ===
+const secondHeart = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(0.6, 0.18, 150, 32),
+    new THREE.MeshStandardMaterial({
+        color: 0xff1493,
+        transparent: true,
+        opacity: 0.75,
+        emissive: 0xff1493,
+        emissiveIntensity: 0.4,
+        metalness: 0.3,
+        roughness: 0.2
+    })
+);
+secondHeart.position.set(-2, 0.5, 0);
+scene.add(secondHeart);
+
+// third cake mesh
+const thirdCake = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.5, 0.3, 32),
+    new THREE.MeshStandardMaterial({
+        color: 0xffa500,
+        transparent: true,
+        opacity: 0.75,
+        emissive: 0xffa500,
+        emissiveIntensity: 0.4,
+        metalness: 0.3,
+        roughness: 0.2
+    })
+);
+thirdCake.userData = {
+    baseRadius: 3,
+    verticalRange: 1.5,
+    angle: 0,
+    speed: 0.6
+};
+scene.add(thirdCake);
+
+// === Rings around Cube ===
+const rings = [];
+for(let i=0;i<3;i++){
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.2+i*0.5, 0.02, 16, 100),
+        new THREE.MeshBasicMaterial({ color:0xffff00, transparent:true, opacity:0.5 })
+    );
+    ring.rotation.x = Math.PI/2;
+    scene.add(ring);
+    rings.push(ring);
+}
+
+// === Floating cubes ===
+const cubes=[];
+for(let i=0;i<50;i++){
+    const c = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.random()*0.5+0.2, Math.random()*0.5+0.2, Math.random()*0.5+0.2),
+        new THREE.MeshStandardMaterial({ color:Math.random()*0xffffff, roughness:0.7, metalness:0.3 })
+    );
+    c.position.set(Math.random()*40-20, Math.random()*40-20, Math.random()*-50);
+    scene.add(c);
+    cubes.push(c);
+}
+
+// === Spaceships and Aliens ===
+const spaceships=[], aliens=[];
+const spaceshipCount = 5, alienCount=10;
+
+// Spaceships
+for(let i=0;i<spaceshipCount;i++){
+    const ship = new THREE.Mesh(
+        new THREE.ConeGeometry(0.2,0.5,4),
+        new THREE.MeshStandardMaterial({ color:0x00ffff, emissive:0x00ffff, emissiveIntensity:0.5 })
+    );
+    ship.rotation.x = Math.PI/2;
+    ship.position.set(Math.random()*20-10, Math.random()*10-5, Math.random()*-30);
+    scene.add(ship);
+    spaceships.push(ship);
+}
+
+// Aliens
+for(let i=0;i<alienCount;i++){
+    const alien = new THREE.Mesh(
+        new THREE.SphereGeometry(0.3,16,16),
+        new THREE.MeshStandardMaterial({ color:0xff0000, emissive:0xff0000, emissiveIntensity:0.5 })
+    );
+    alien.position.set(Math.random()*20-10, Math.random()*10-5, Math.random()*-30);
+    alien.alive = true;
+    scene.add(alien);
+    aliens.push(alien);
+}
+
+// === Lasers ===
+const lasers=[];
+
+function removeLaser(index) {
+    const laser = lasers[index];
+    if(!laser) return;
+    scene.remove(laser);
+    laser.geometry.dispose();
+    laser.material.dispose();
+    lasers.splice(index,1);
+}
+
+function shootLaser(x,y,z){
+    const laser = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03,0.03,1,8),
+        new THREE.MeshStandardMaterial({ color:0xff00ff, emissive:0xff00ff })
+    );
+    laser.rotation.x = Math.PI/2;
+    laser.position.set(x,y,z);
+    laser.velocity = new THREE.Vector3(0,0,-0.6); // shoots forward
+    scene.add(laser);
+    lasers.push(laser);
+    lasersFired++;
+}
+
+// === Particle explosions ===
+const particleCount=100;
+function createExplosion(x,y,z){
+    const geom = new THREE.BufferGeometry();
+    const pos = new Float32Array(particleCount*3);
+    const vel = [];
+    for(let i=0;i<particleCount;i++){
+        pos[i*3]=x; pos[i*3+1]=y; pos[i*3+2]=z;
+        vel.push(new THREE.Vector3((Math.random()-0.5)*0.2, (Math.random()-0.5)*0.2, (Math.random()-0.5)*0.2));
+    }
+    geom.setAttribute('position', new THREE.BufferAttribute(pos,3));
+    const mat = new THREE.PointsMaterial({ color:0xffdd00, size:0.1 });
+    const points = new THREE.Points(geom, mat);
+    points.userData = {
+        vel,
+        life: 120
+    };
+    scene.add(points);
+    explosions.push(points);
+}
+const explosions=[];
+
+// === Particle trail ===
+const trailCount=300;
+const trailGeom = new THREE.BufferGeometry();
+const trailPos = new Float32Array(trailCount*3);
+for(let i=0;i<trailCount*3;i++) trailPos[i]=0;
+trailGeom.setAttribute('position', new THREE.BufferAttribute(trailPos,3));
+const trailParticles = new THREE.Points(trailGeom, new THREE.PointsMaterial({ color:0xffdd00, size:0.12, transparent:true, opacity:0.8 }));
+scene.add(trailParticles);
+let trailIndex=0;
+
+// === Camera target Z ===
+let targetZ=12;
+
+// === Easter eggs ===
+let rainbowMode=false;
+let secretTimeout;
+const secretMessage = document.getElementById('secret-message');
+const statLasersEl = document.getElementById('statLasers');
+const statAliensEl = document.getElementById('statAliens');
+const statTimeEl = document.getElementById('statTime');
+const statAutopilotEl = document.getElementById('statAutopilot');
+const scrollProgressEl = document.getElementById('scrollProgress');
+const instructionsPanel = document.getElementById('instructionsPanel');
+const helpToggle = document.getElementById('helpToggle');
+
+let instructionsVisible = true;
+let lasersFired = 0;
+let aliensDefeated = 0;
+const startTime = performance.now();
+let autopilot = false;
+let autopilotTime = 0;
+
+function showSecretMessage(text){
+    if(!secretMessage) return;
+    secretMessage.textContent = text;
+    secretMessage.style.display = 'block';
+    clearTimeout(secretTimeout);
+    secretTimeout = setTimeout(()=>{ secretMessage.style.display='none'; }, 2600);
+}
+
+function setInstructionsVisible(visible){
+    instructionsVisible = visible;
+    if(instructionsPanel){
+        instructionsPanel.style.display = visible ? 'block' : 'none';
+    }
+    if(helpToggle){
+        helpToggle.innerHTML = visible ? 'Fshihe Ndihmën <strong>H</strong>' : 'Shfaq Ndihmën <strong>H</strong>';
+    }
+}
+
+function toggleInstructions(){
+    setInstructionsVisible(!instructionsVisible);
+}
+
+function updateHud(scrollFactor){
+    if(statLasersEl) statLasersEl.textContent = lasersFired;
+    if(statAliensEl) statAliensEl.textContent = aliensDefeated;
+    if(statAutopilotEl) statAutopilotEl.textContent = autopilot ? 'ON' : 'OFF';
+    if(statTimeEl){
+        const elapsed = Math.floor((performance.now() - startTime)/1000);
+        const minutes = Math.floor(elapsed/60);
+        const seconds = elapsed%60;
+        statTimeEl.textContent = minutes>0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+    }
+    if(scrollProgressEl){
+        const clamped = Math.max(0, Math.min(1, scrollFactor));
+        scrollProgressEl.style.width = `${(clamped*100).toFixed(1)}%`;
+    }
+}
+
+// === Scroll text ===
+const textSections = document.querySelectorAll('.text-section');
+function checkTextVisibility(){
+    const scrollTop = window.scrollY;
+    const windowHeight = window.innerHeight;
+    textSections.forEach(section=>{
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.offsetHeight;
+        if(scrollTop + windowHeight*0.7 > sectionTop && scrollTop < sectionTop+sectionHeight){
+            if(!section.classList.contains('visible')){
+                section.classList.add('visible');
+                triggerTrailExplosion();
+                camera.position.x += (Math.random()-0.5)*0.3;
+                camera.position.y += (Math.random()-0.5)*0.3;
+            }
+        } else { section.classList.remove('visible'); }
+    });
+}
+window.addEventListener('scroll',()=>{
+    targetZ = 12 - window.scrollY *0.02;
+    if(targetZ<3) targetZ=3;
+    if(targetZ>12) targetZ=12;
+    checkTextVisibility();
+});
+function triggerTrailExplosion(){
+    for(let i=0;i<trailCount;i++){
+        trailPos[i*3]=(Math.random()-0.5)*5;
+        trailPos[i*3+1]=(Math.random()-0.5)*5;
+        trailPos[i*3+2]=(Math.random()-0.5)*5;
+    }
+    trailParticles.geometry.attributes.position.needsUpdate=true;
+}
+
+if(helpToggle){
+    helpToggle.addEventListener('click', ()=>{
+        toggleInstructions();
+        showSecretMessage(instructionsVisible ? 'Paneli i ndihmës u shfaq. 📘' : 'Paneli u fsheh.');
+    });
+}
+setInstructionsVisible(true);
+
+// === Mouse interaction ===
+let mouseX=0, mouseY=0;
+document.addEventListener('mousemove', e=>{
+    mouseX = (e.clientX / window.innerWidth -0.5)*10;
+    mouseY = -(e.clientY / window.innerHeight -0.5)*10;
+});
+
+document.getElementById('githubButton').addEventListener('click', ()=>{
+    window.open('https://github.com/nullsec8','_blank');
+    showSecretMessage('Navigatori u hap! 🚀');
+});
+
+// === Shoot laser on click from mainCube ===
+document.addEventListener('click', ()=>{
+    shootLaser(mainCube.position.x, mainCube.position.y, mainCube.position.z-1);
+});
+
+document.addEventListener('keydown', (event)=>{
+    const key = event.key.toLowerCase();
+    if(key==='e'){
+        rainbowMode = !rainbowMode;
+        showSecretMessage(rainbowMode ? 'Modaliteti Rainbow aktiv! 🌈' : 'Modaliteti Rainbow fikur.');
+    }
+    if(key==='g'){
+        createExplosion(mainCube.position.x, mainCube.position.y, mainCube.position.z);
+        showSecretMessage('Galaktik konfeti! ✨');
+    }
+    if(key==='p'){
+        autopilot = !autopilot;
+        showSecretMessage(autopilot ? 'Autopiloti aktivizuar. 🚀' : 'Autopiloti u fik.');
+    }
+    if(key==='h'){
+        toggleInstructions();
+        showSecretMessage(instructionsVisible ? 'Paneli i ndihmës u shfaq. 📘' : 'Paneli u fsheh.');
+    }
+});
+
+renderer.domElement.addEventListener('dblclick', ()=>{
+    thirdCake.userData.speed += 0.08;
+    shootLaser(thirdCake.position.x, thirdCake.position.y, thirdCake.position.z-1);
+    showSecretMessage(`Turbo torta! Shpejtësia: ${thirdCake.userData.speed.toFixed(2)}`);
+});
+
+// === Animate ===
+function animateBattle(){
+    spaceships.forEach((ship,i)=>{
+        ship.position.z += 0.05;
+        ship.position.x += Math.sin(Date.now()*0.001+i)*0.02;
+        ship.position.y += Math.cos(Date.now()*0.001+i)*0.02;
+        if(ship.position.z>5){ ship.position.z=-30; ship.position.x=Math.random()*20-10; ship.position.y=Math.random()*10-5; }
+    });
+    aliens.forEach((alien,i)=>{
+        if(!alien.alive) return;
+        alien.position.z += 0.02;
+        alien.position.x += Math.sin(Date.now()*0.001+i*2)*0.01;
+        alien.position.y += Math.cos(Date.now()*0.001+i*2)*0.01;
+        if(alien.position.z>5){ alien.position.z=-30; alien.position.x=Math.random()*20-10; alien.position.y=Math.random()*10-5; }
+    });
+}
+
+// Laser physics & collisions
+function updateLasers(){
+    for(let li=lasers.length-1; li>=0; li--){
+        const laser = lasers[li];
+        laser.position.add(laser.velocity);
+        // Bounce at floor
+        if(laser.position.y<-10){
+            laser.position.y=-10;
+            laser.velocity.y*=-0.5;
+        }
+
+        if(laser.position.length() > 80){
+            removeLaser(li);
+            continue;
+        }
+
+        for(let ai=aliens.length-1; ai>=0; ai--){
+            const alien = aliens[ai];
+            if(!alien.alive) continue;
+            const dx=laser.position.x-alien.position.x;
+            const dy=laser.position.y-alien.position.y;
+            const dz=laser.position.z-alien.position.z;
+            const dist=Math.sqrt(dx*dx+dy*dy+dz*dz);
+            if(dist<0.4){
+                alien.alive=false;
+                const hitPosition = alien.position.clone();
+                scene.remove(alien);
+                createExplosion(hitPosition.x, hitPosition.y, hitPosition.z);
+                aliensDefeated++;
+                setTimeout(()=>{
+                    alien.position.set(Math.random()*20-10, Math.random()*10-5, -30);
+                    alien.alive=true;
+                    scene.add(alien);
+                }, 2000);
+                removeLaser(li);
+                break;
+            }
+        }
+    }
+}
+
+// Update explosions
+function updateExplosions(){
+    for(let ei=explosions.length-1; ei>=0; ei--){
+        const expl = explosions[ei];
+        const posArr = expl.geometry.attributes.position.array;
+        expl.userData.vel.forEach((v,j)=>{
+            posArr[j*3]+=v.x;
+            posArr[j*3+1]+=v.y;
+            posArr[j*3+2]+=v.z;
+            v.y -= 0.001; // gravity
+        });
+        expl.geometry.attributes.position.needsUpdate=true;
+        expl.userData.life--;
+        if(expl.userData.life <= 0){
+            scene.remove(expl);
+            expl.geometry.dispose();
+            expl.material.dispose();
+            explosions.splice(ei,1);
+        }
+    }
+}
+
+// === Main animate loop ===
+function animate(){
+    requestAnimationFrame(animate);
+    const scrollFactor = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+
+    if(autopilot){
+        autopilotTime += 0.015;
+    }
+    starField.rotation.y += 0.0003;
+    starField.rotation.x += 0.0001;
+
+    // Main cube
+    mainCube.rotation.x += 0.01 + mouseY*0.001;
+    mainCube.rotation.y += 0.01 + mouseX*0.001;
+    const pulse = 1 + Math.sin(scrollFactor * Math.PI*4)*0.3;
+    mainCube.scale.set(pulse,pulse,pulse);
+    mainCube.material.color.setHSL(scrollFactor,1,0.5);
+    mainCube.position.x = (scrollFactor-0.5)*5 + mouseX*0.3;
+    mainCube.position.y = Math.sin(scrollFactor*Math.PI*2)*2 + mouseY*0.3;
+
+    //second heart
+    secondHeart.rotation.x += 0.01 + mouseY*0.001;
+    secondHeart.rotation.y += 0.01 + mouseX*0.001;
+    const pulse2 = 1 + Math.sin(scrollFactor * Math.PI*4 + Math.PI)*0.3;
+    secondHeart.scale.set(pulse2,pulse2,pulse2);
+    secondHeart.material.color.setHSL((scrollFactor+0.5)%1,1,0.5);
+    secondHeart.position.x = (0.5-scrollFactor)*5 + mouseX*0.3;
+    secondHeart.position.y = Math.cos(scrollFactor*Math.PI*2)*2 + mouseY*0.3;
+
+    // third cake hover animation
+    thirdCake.userData.angle += thirdCake.userData.speed * 0.01;
+    const cakeAngle = thirdCake.userData.angle;
+    thirdCake.position.set(
+        Math.cos(cakeAngle) * thirdCake.userData.baseRadius,
+        Math.sin(cakeAngle * 1.5) * thirdCake.userData.verticalRange,
+        Math.sin(cakeAngle) * thirdCake.userData.baseRadius
+    );
+    thirdCake.rotation.x += 0.01;
+    thirdCake.rotation.y += 0.015;
+
+    if(rainbowMode){
+        const rainbowHue = (Date.now()*0.0002)%1;
+        mainCube.material.color.setHSL(rainbowHue,1,0.55);
+        secondHeart.material.color.setHSL((rainbowHue+0.33)%1,1,0.55);
+        thirdCake.material.color.setHSL((rainbowHue+0.66)%1,1,0.55);
+        spotLight.intensity = 1.4;
+    } else {
+        spotLight.intensity = 1;
+    }
+
+    // Rings
+    rings.forEach((ring,i)=>{ ring.rotation.z += 0.01+i*0.002; ring.position.x = mainCube.position.x; ring.position.y = mainCube.position.y; });
+
+    // Background
+    const hue = (Date.now()*0.00005)%1;
+    scene.background.setHSL(hue,0.6,0.1+scrollFactor*0.4);
+
+    // Floating cubes
+    cubes.forEach(c=>{
+        c.rotation.x+=0.005;
+        c.rotation.y+=0.005;
+        c.position.z+=0.01;
+        if(c.position.z>5) c.position.z=-50;
+        c.material.color.setHSL((Date.now()*0.0001+c.position.x/20)%1,0.7,0.5);
+    });
+
+    // Camera
+    camera.position.z += (targetZ - camera.position.z)*0.05;
+    const targetX = mainCube.position.x + (autopilot ? Math.cos(autopilotTime)*2.5 : 0);
+    const targetY = mainCube.position.y + (autopilot ? Math.sin(autopilotTime*1.3)*1.6 : 0);
+    camera.position.x += (targetX - camera.position.x)*0.05;
+    camera.position.y += (targetY - camera.position.y)*0.05;
+    spotLight.position.set(mainCube.position.x*2, mainCube.position.y*2,10);
+    camera.lookAt(mainCube.position);
+
+    // Particle trail
+    trailPos[trailIndex*3]=mainCube.position.x;
+    trailPos[trailIndex*3+1]=mainCube.position.y;
+    trailPos[trailIndex*3+2]=mainCube.position.z;
+    trailIndex=(trailIndex+1)%trailCount;
+    trailParticles.geometry.attributes.position.needsUpdate=true;
+
+    // Updates
+    animateBattle();
+    updateLasers();
+    updateExplosions();
+
+    updateHud(scrollFactor);
+
+    renderer.render(scene,camera);
+}
+animate();
+
+// Resize
+window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+checkTextVisibility();
+
+
+</script>
+</body>
+</html>

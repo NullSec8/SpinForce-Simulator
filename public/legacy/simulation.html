@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulim 3D i Forcës Centripetale - Three.js</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+    :root {
+        color-scheme: dark;
+    }
+    body {
+        margin: 0;
+        overflow: hidden;
+        font-family: "Outfit", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #eaf6ff;
+        background: radial-gradient(circle at 22% 18%, rgba(32, 82, 189, 0.35), transparent 45%),
+                    radial-gradient(circle at 74% 12%, rgba(190, 67, 255, 0.2), transparent 46%),
+                    radial-gradient(circle at 50% 95%, rgba(18, 132, 117, 0.28), transparent 40%),
+                    #04060f;
+    }
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(160deg, rgba(14, 24, 46, 0.9) 0%, rgba(5, 8, 18, 0.92) 50%, rgba(8, 10, 24, 0.85) 100%);
+        mix-blend-mode: screen;
+        opacity: 0.55;
+    }
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+        background-size: 120px 120px;
+        opacity: 0.18;
+    }
+    #info {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 22px;
+        align-items: flex-end;
+        background: linear-gradient(135deg, rgba(9, 14, 31, 0.86), rgba(19, 41, 78, 0.82));
+        padding: 16px 28px 18px;
+        border-radius: 22px;
+        border: 1px solid rgba(129, 215, 255, 0.3);
+        box-shadow: 0 18px 45px rgba(4, 8, 18, 0.55);
+        pointer-events: none;
+        backdrop-filter: blur(16px);
+    }
+    #info .metric-block {
+        display: flex;
+        flex-direction: column;
+        min-width: 120px;
+        text-align: left;
+    }
+    #info .metric-label {
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        letter-spacing: 1.5px;
+        opacity: 0.65;
+    }
+    #info .metric-value {
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        color: #8dfcff;
+        text-shadow: 0 0 14px rgba(90, 255, 255, 0.45);
+    }
+    #info .metric-value .unit {
+        font-size: 0.9rem;
+        margin-left: 4px;
+        opacity: 0.65;
+        font-weight: 400;
+        text-shadow: none;
+    }
+    #info .metric-sub {
+        margin-top: 6px;
+        font-size: 0.78rem;
+        opacity: 0.75;
+        line-height: 1.4;
+    }
+    #badge {
+        position: fixed;
+        top: 22px;
+        left: 24px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(104, 255, 242, 0.25);
+        background: rgba(6, 16, 28, 0.78);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(12px);
+        pointer-events: none;
+        text-transform: uppercase;
+        letter-spacing: 2.6px;
+    }
+    #badge span {
+        display: block;
+        font-size: 0.65rem;
+        color: #66e8ff;
+        opacity: 0.85;
+    }
+    #badge strong {
+        display: block;
+        font-size: 1.05rem;
+        margin-top: 2px;
+        letter-spacing: 4px;
+        color: #ffffff;
+    }
+    #instructions {
+        position: fixed;
+        bottom: 20px;
+        left: 22px;
+        max-width: 340px;
+        padding: 20px 26px 24px;
+        background: rgba(5, 12, 24, 0.82);
+        border-radius: 22px;
+        border: 1px solid rgba(104, 255, 242, 0.22);
+        box-shadow: 0 20px 46px rgba(0, 0, 0, 0.45);
+        font-size: 0.92rem;
+        line-height: 1.45;
+        backdrop-filter: blur(16px);
+        color: rgba(218, 244, 255, 0.92);
+    }
+    #instructions h2 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #77e8ff;
+    }
+    #instructions ul {
+        margin: 0 0 12px 18px;
+        padding: 0;
+    }
+    #instructions li {
+        margin-bottom: 5px;
+    }
+    #instructions li::marker {
+        color: rgba(119, 232, 255, 0.75);
+    }
+    #instructions p {
+        margin-top: 12px;
+        font-size: 0.82rem;
+        letter-spacing: 0.25px;
+        color: rgba(170, 230, 255, 0.75);
+    }
+    #instructions-actions {
+        margin-top: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    #instructions-actions button,
+    #instructions-actions a {
+        appearance: none;
+        border: none;
+        border-radius: 16px;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-size: 0.88rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-weight: 600;
+        color: #051120;
+        background: linear-gradient(135deg, rgba(147, 240, 255, 0.92), rgba(106, 186, 255, 0.9));
+        cursor: pointer;
+        box-shadow: 0 14px 32px rgba(50, 160, 255, 0.35);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    #instructions-actions button:hover,
+    #instructions-actions a:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 20px 44px rgba(70, 180, 255, 0.42);
+    }
+    #instructions-actions button:focus-visible,
+    #instructions-actions a:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.65);
+        outline-offset: 3px;
+    }
+    #instructions-actions button.disabled {
+        cursor: default;
+        filter: grayscale(0.35);
+        box-shadow: none;
+    }
+    #status {
+        position: fixed;
+        top: 20px;
+        right: 24px;
+        min-width: 210px;
+        padding: 18px 22px 22px;
+        background: rgba(18, 22, 44, 0.82);
+        border-radius: 22px;
+        border: 1px solid rgba(255, 214, 94, 0.3);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48);
+        font-size: 0.88rem;
+        line-height: 1.5;
+        backdrop-filter: blur(16px);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    #status .status-title {
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        letter-spacing: 2px;
+        color: rgba(255, 218, 130, 0.86);
+    }
+    #status .status-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        letter-spacing: 0.3px;
+    }
+    #status .status-label {
+        color: rgba(244, 232, 205, 0.72);
+    }
+    #status .status-value {
+        font-weight: 500;
+        color: #ffe18a;
+    }
+    #status .status-value.on {
+        color: #5cffc6;
+    }
+    #status .status-value.off {
+        color: rgba(255, 107, 139, 0.85);
+    }
+    #status .status-value.cooldown {
+        color: #ffd857;
+    }
+    #newton-cam {
+        position: fixed;
+        bottom: 24px;
+        right: 26px;
+        width: 260px;
+        padding: 18px 20px 22px;
+        border-radius: 22px;
+        border: 1px solid rgba(110, 232, 255, 0.28);
+        background: rgba(7, 12, 26, 0.82);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(18px);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+    }
+    #newton-cam.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+    #newton-cam.live {
+        border-color: rgba(255, 120, 160, 0.45);
+        box-shadow: 0 22px 44px rgba(255, 120, 180, 0.4);
+    }
+    #newton-cam .pip-label {
+        font-size: 0.78rem;
+        letter-spacing: 2.4px;
+        text-transform: uppercase;
+        color: rgba(119, 232, 255, 0.86);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    #newton-cam .pip-label span {
+        font-size: 0.68rem;
+        letter-spacing: 1.4px;
+        color: rgba(255, 220, 120, 0.85);
+    }
+    #newton-cam canvas {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 220 / 132;
+        border-radius: 16px;
+        box-shadow: inset 0 0 20px rgba(102, 225, 255, 0.25);
+        background: radial-gradient(circle at 50% 20%, rgba(20, 70, 155, 0.35), rgba(8, 16, 32, 0.9));
+        border: 1px solid rgba(100, 190, 255, 0.28);
+    }
+    a {
+        color: #ffd857;
+    }
+    @media (max-width: 900px) {
+        #info {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px 22px;
+        }
+        #info .metric-block {
+            min-width: 0;
+        }
+        #badge {
+            display: none;
+        }
+    }
+</style>
+</head>
+<body>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://unpkg.com/three@0.152.2/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.152.2/examples/jsm/"
+    }
+}
+</script>
+<div id="badge"><span>NullSec Dynamics</span><strong>Orbit Lab</strong></div>
+<div id="info">Ngarkimi i simulimit...</div>
+<div id="instructions">
+    <h2>Kontrollet</h2>
+    <ul>
+        <li>↑/↓ : ndrysho ω (shpejtësinë këndore)</li>
+        <li>←/→ : ndrysho r (rrezen)</li>
+        <li>W / S : ndrysho m (masën)</li>
+        <li>+ / − : shkalla vizuale e forcës</li>
+        <li>A / D : rrotullo kamerën rreth qendrës</li>
+        <li>Q / E : ngrit/lësh kamerën</li>
+        <li>Z / X : zmadho / zvogëlo</li>
+        <li>1 / 2 / 3 : shfaq forcën centripetale, centrifugale, shpejtësinë</li>
+        <li>4 : shfaq rrugën e orbitës</li>
+        <li>5 : kalo 3D ↔ 2D (kamera ortografike)</li>
+        <li>P : pauzo / vazhdo simulimin</li>
+        <li>Space : rivendos parametrat</li>
+    <li>N : Isaac Newton shfaq solo</li>
+        <li>C : Newton Cam on/off</li>
+        <li>M : muzika ambient</li>
+        <li>Esc : dil (në versionin desktop C++)</li>
+    </ul>
+    <p>Ky version web përdor Three.js dhe imiton logjikën nga implementimi OpenGL me GLFW. Përdor butonin më poshtë për të lexuar përshkrimet e forcave që shikon në simulim.</p>
+    <div id="instructions-actions">
+        <button id="music-button" type="button">🎶 Aktivizo Muzikën</button>
+        <a id="facts-link" href="facts.html" target="_blank" rel="noopener">ℹ️ Faqe me fakte</a>
+    </div>
+</div>
+<div id="status"></div>
+<div id="newton-cam" class="hidden">
+    <div class="pip-label">Newton Cam<span>LIVE</span></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const params = {
+    rrezja: 4.0,
+    omega: 1.5,
+    masa: 1.0,
+    koha: 0.0,
+    pauzuar: false,
+    shfaqForcenCentripetale: true,
+    shfaqForcenCentrifugale: false,
+    shfaqShpejtesine: true,
+    shfaqRrugen: true,
+    perspektiva3D: true,
+    shkallaVizuale: 0.1,
+    shfaqNewtonCam: true
+};
+
+const infoEl = document.getElementById('info');
+const statusEl = document.getElementById('status');
+const newtonCamEl = document.getElementById('newton-cam');
+const newtonCamLabelEl = newtonCamEl ? newtonCamEl.querySelector('.pip-label span') : null;
+let lastNewtonCamLabel = '';
+const musicButton = document.getElementById('music-button');
+
+let audioContext = null;
+let masterGain = null;
+let ambientInterval = null;
+let ambientChordIndex = 0;
+const ambientNodes = new Set();
+const ambientChords = [
+    [174.61, 220.0, 261.63],   // F maj7
+    [196.0, 246.94, 293.66],   // G add9
+    [207.65, 261.63, 329.63],  // G# sus2
+    [220.0, 277.18, 329.63]    // A mixolydian
+];
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const NEWTON_CAM_SIZE = { width: 220, height: 132 };
+const newtonCamRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+newtonCamRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+newtonCamRenderer.setSize(NEWTON_CAM_SIZE.width, NEWTON_CAM_SIZE.height);
+newtonCamRenderer.outputColorSpace = THREE.SRGBColorSpace;
+newtonCamRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+newtonCamRenderer.toneMappingExposure = 1.08;
+newtonCamRenderer.setClearColor(0x000000, 0);
+newtonCamRenderer.domElement.style.pointerEvents = 'none';
+newtonCamRenderer.domElement.style.flex = '1';
+newtonCamRenderer.domElement.style.alignSelf = 'center';
+if (newtonCamEl) {
+    newtonCamEl.appendChild(newtonCamRenderer.domElement);
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x02040a);
+scene.fog = new THREE.FogExp2(0x040a16, 0.012);
+
+function createNebulaBackground() {
+    const geometry = new THREE.SphereGeometry(160, 64, 64);
+    const uniforms = {
+        color1: { value: new THREE.Color(0x051027) },
+        color2: { value: new THREE.Color(0x123366) },
+        color3: { value: new THREE.Color(0x511152) },
+        time: { value: 0 }
+    };
+    const material = new THREE.ShaderMaterial({
+        uniforms,
+        side: THREE.BackSide,
+        vertexShader: /* glsl */`
+            varying vec3 vWorldPosition;
+            void main() {
+                vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                vWorldPosition = worldPosition.xyz;
+                gl_Position = projectionMatrix * viewMatrix * worldPosition;
+            }
+        `,
+        fragmentShader: /* glsl */`
+            varying vec3 vWorldPosition;
+            uniform vec3 color1;
+            uniform vec3 color2;
+            uniform vec3 color3;
+            uniform float time;
+            void main() {
+                vec3 dir = normalize(vWorldPosition);
+                float height = dir.z * 0.5 + 0.5;
+                float radial = clamp(length(vWorldPosition.xy) / 160.0, 0.0, 1.0);
+                float pulse = 0.5 + 0.5 * sin(time * 0.18 + vWorldPosition.x * 0.005);
+                vec3 col = mix(color1, color2, height);
+                col = mix(col, color3, pow(1.0 - radial, 2.0) * 0.6 + pulse * 0.08);
+                gl_FragColor = vec4(col, 1.0);
+            }
+        `
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    return mesh;
+}
+
+const nebula = createNebulaBackground();
+scene.add(nebula);
+const nebulaUniforms = nebula.material.uniforms;
+
+const aspect = window.innerWidth / window.innerHeight;
+const perspectiveCamera = new THREE.PerspectiveCamera(60, aspect, 0.1, 100);
+const frustumSize = 28;
+const orthoCamera = new THREE.OrthographicCamera(
+    -frustumSize * aspect / 2,
+    frustumSize * aspect / 2,
+    frustumSize / 2,
+    -frustumSize / 2,
+    -100,
+    100
+);
+perspectiveCamera.up.set(0, 0, 1);
+orthoCamera.up.set(0, 0, 1);
+let activeCamera = perspectiveCamera;
+
+const newtonCamera = new THREE.PerspectiveCamera(42, NEWTON_CAM_SIZE.width / NEWTON_CAM_SIZE.height, 0.08, 80);
+newtonCamera.up.set(0, 0, 1);
+newtonCamera.position.set(-4.8, -6.4, 2.4);
+newtonCamera.lookAt(new THREE.Vector3(-6.5, -3.5, 1.2));
+const newtonCamOffset = new THREE.Vector3(2.15, -1.55, 1.45);
+const newtonCamLookOffset = new THREE.Vector3(0, 0.18, 1.05);
+
+let cameraAzimuth = 45;   // gradë rreth boshtit Z
+let cameraPolar = 55;     // gradë nga boshti Z
+let cameraDistance = 18;
+let cameraAzimuthTarget = cameraAzimuth;
+let cameraPolarTarget = cameraPolar;
+let cameraDistanceTarget = cameraDistance;
+const minCameraDistance = 6;
+const maxCameraDistance = 45;
+
+const upVector = new THREE.Vector3(0, 0, 1);
+const tempVec3 = new THREE.Vector3();
+const tempVec3b = new THREE.Vector3();
+const tempVec3c = new THREE.Vector3();
+const tempVec3d = new THREE.Vector3();
+const cameraTarget = new THREE.Vector3(0, 0, 0);
+const desiredCameraTarget = new THREE.Vector3(0, 0, 0);
+const originCameraTarget = new THREE.Vector3(0, 0, 0);
+cameraTarget.copy(originCameraTarget);
+desiredCameraTarget.copy(originCameraTarget);
+
+function updateCamera() {
+    const phi = THREE.MathUtils.degToRad(cameraPolar);
+    const theta = THREE.MathUtils.degToRad(cameraAzimuth);
+    const sinPhi = Math.sin(phi);
+    const cosPhi = Math.cos(phi);
+
+    const x = cameraDistance * sinPhi * Math.cos(theta);
+    const y = cameraDistance * sinPhi * Math.sin(theta);
+    const z = cameraDistance * cosPhi;
+
+    perspectiveCamera.position.set(x, y, z);
+    orthoCamera.position.set(x, y, z);
+
+    perspectiveCamera.lookAt(cameraTarget);
+    orthoCamera.lookAt(cameraTarget);
+}
+updateCamera();
+
+function updateActiveCamera() {
+    activeCamera = params.perspektiva3D ? perspectiveCamera : orthoCamera;
+    updateCamera();
+    renderPass.camera = activeCamera;
+}
+
+function normalizeAzimuthTarget() {
+    cameraAzimuthTarget = ((cameraAzimuthTarget % 360) + 360) % 360;
+}
+
+function ensureAudioContext() {
+    if (audioContext) {
+        return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+        console.warn('AudioContext nuk suportohet në këtë shfletues.');
+        return;
+    }
+    audioContext = new AudioCtx();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(audioContext.destination);
+}
+
+function scheduleAmbientChord() {
+    if (!audioContext || !masterGain) return;
+    const chord = ambientChords[ambientChordIndex % ambientChords.length];
+    ambientChordIndex++;
+    const now = audioContext.currentTime;
+    chord.forEach((frequency, idx) => {
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = idx === 0 ? 'sine' : idx === 1 ? 'triangle' : 'sawtooth';
+        osc.frequency.setValueAtTime(frequency, now);
+        const detune = (Math.random() - 0.5) * 8;
+        osc.detune.setValueAtTime(detune, now);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.2 - idx * 0.04, now + 1.8);
+        gain.gain.linearRampToValueAtTime(0.0, now + 6.5);
+        osc.start(now);
+        osc.stop(now + 6.7);
+        const nodeRef = { osc, gain };
+        ambientNodes.add(nodeRef);
+        osc.onended = () => ambientNodes.delete(nodeRef);
+    });
+}
+
+async function startAmbientMusic() {
+    ensureAudioContext();
+    if (!audioContext || !masterGain || params.muzikeAktive) {
+        return false;
+    }
+    try {
+        await audioContext.resume();
+    } catch (err) {
+        console.warn('Nuk u arrit të ngrihet audioContext:', err);
+        return false;
+    }
+    const now = audioContext.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.linearRampToValueAtTime(0.18, now + 2.2);
+    scheduleAmbientChord();
+    ambientInterval = setInterval(scheduleAmbientChord, 5200);
+    params.muzikeAktive = true;
+    return true;
+}
+
+function stopAmbientMusic() {
+    if (!audioContext || !masterGain || !params.muzikeAktive) {
+        return false;
+    }
+    const now = audioContext.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.linearRampToValueAtTime(0.0001, now + 1.2);
+    ambientNodes.forEach(({ osc, gain }) => {
+        try {
+            gain.gain.cancelScheduledValues(now);
+            const current = gain.gain.value;
+            gain.gain.setValueAtTime(current, now);
+            gain.gain.linearRampToValueAtTime(0, now + 0.8);
+            osc.stop(now + 0.8);
+        } catch (err) {
+            console.warn('Gabim gjatë ndalimit të oscillator-it:', err);
+        }
+    });
+    ambientNodes.clear();
+    if (ambientInterval) {
+        clearInterval(ambientInterval);
+        ambientInterval = null;
+    }
+    params.muzikeAktive = false;
+    return true;
+}
+
+function updateMusicButton(disabled = false) {
+    if (!musicButton) return;
+    const label = params.muzikeAktive ? '🎶 Ndalo Muzikën' : '🎶 Aktivizo Muzikën';
+    musicButton.textContent = label;
+    if (disabled) {
+        musicButton.classList.add('disabled');
+    } else {
+        musicButton.classList.remove('disabled');
+    }
+}
+
+let musicToggleInFlight = false;
+async function toggleAmbientMusic() {
+    if (musicToggleInFlight) return;
+    musicToggleInFlight = true;
+    updateMusicButton(true);
+    let changed = false;
+    try {
+        if (params.muzikeAktive) {
+            changed = stopAmbientMusic();
+        } else {
+            changed = await startAmbientMusic();
+        }
+    } finally {
+        musicToggleInFlight = false;
+        updateMusicButton();
+    }
+    if (changed) {
+        updateInfoPanel();
+    }
+}
+
+if (musicButton) {
+    musicButton.addEventListener('click', () => {
+        toggleAmbientMusic();
+    });
+}
+
+updateMusicButton();
+function applyNewtonCamState(forceLabelUpdate = false) {
+    if (!newtonCamEl) return;
+    if (params.shfaqNewtonCam) {
+        newtonCamEl.classList.remove('hidden');
+        if (newtonShowState.active) {
+            newtonCamEl.classList.add('live');
+        } else {
+            newtonCamEl.classList.remove('live');
+        }
+        const label = newtonShowState.active ? 'LIVE' : (newtonShowState.cooldown > 0 ? 'STANDBY' : 'STANDBY');
+        if ((forceLabelUpdate || label !== lastNewtonCamLabel) && newtonCamLabelEl) {
+            newtonCamLabelEl.textContent = label;
+            lastNewtonCamLabel = label;
+        }
+    } else {
+        newtonCamEl.classList.add('hidden');
+        newtonCamEl.classList.remove('live');
+    }
+}
+
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(renderer.getPixelRatio());
+const renderPass = new RenderPass(scene, activeCamera);
+composer.addPass(renderPass);
+
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.85, 0.92, 0.12);
+bloomPass.threshold = 0.22;
+bloomPass.strength = 0.9;
+bloomPass.radius = 0.65;
+composer.addPass(bloomPass);
+
+const fxaaPass = new ShaderPass(FXAAShader);
+const initialPixelRatio = renderer.getPixelRatio();
+fxaaPass.material.uniforms['resolution'].value.set(1 / (window.innerWidth * initialPixelRatio), 1 / (window.innerHeight * initialPixelRatio));
+composer.addPass(fxaaPass);
+
+const ambientLight = new THREE.AmbientLight(0x88aaff, 0.4);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 0.65);
+keyLight.position.set(6, -4, 8);
+scene.add(keyLight);
+
+const rimLight = new THREE.PointLight(0x4ccfff, 0.45, 40, 2);
+rimLight.position.set(-6, 7, 6);
+scene.add(rimLight);
+
+const accentLight = new THREE.PointLight(0xff7bd7, 0.38, 26, 2.4);
+accentLight.position.set(0, -8, 5.5);
+scene.add(accentLight);
+
+const characterKeyLight = new THREE.SpotLight(0xfcd9a6, 0.85, 22, Math.PI / 5, 0.4, 1.5);
+characterKeyLight.position.set(-2.5, -6, 6.5);
+characterKeyLight.target.position.set(-6.5, -3.5, 0.2);
+scene.add(characterKeyLight);
+scene.add(characterKeyLight.target);
+const characterFillLight = new THREE.PointLight(0x6ecbff, 0.35, 16, 2.2);
+characterFillLight.position.set(-8, 2, 4);
+scene.add(characterFillLight);
+
+const newtonHaloLight = new THREE.PointLight(0x7ab2ff, 0.48, 7.5, 2.6);
+newtonHaloLight.position.set(-7.2, -3.6, 1.8);
+scene.add(newtonHaloLight);
+
+function createEquationTexture(mainText, subText) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return new THREE.Texture();
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(8, 12, 24, 0.92)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const scanlineCount = 28;
+    ctx.strokeStyle = 'rgba(40, 110, 200, 0.12)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < scanlineCount; i++) {
+        const y = (i / scanlineCount) * canvas.height;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+    }
+
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, 'rgba(101, 228, 255, 0.85)');
+    gradient.addColorStop(0.5, 'rgba(110, 169, 255, 0.78)');
+    gradient.addColorStop(1, 'rgba(211, 122, 255, 0.82)');
+
+    ctx.fillStyle = gradient;
+    ctx.shadowColor = 'rgba(94, 255, 255, 0.45)';
+    ctx.shadowBlur = 24;
+    ctx.font = 'bold 84px "Outfit", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(mainText, canvas.width / 2, canvas.height / 2 - 24);
+
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(120, 255, 218, 0.5)';
+    ctx.font = '500 36px "Outfit", sans-serif';
+    ctx.fillStyle = 'rgba(173, 228, 255, 0.85)';
+    ctx.fillText(subText, canvas.width / 2, canvas.height / 2 + 50);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+}
+
+const newtonGroup = new THREE.Group();
+newtonGroup.position.set(-6.5, -3.5, 0);
+scene.add(newtonGroup);
+
+const newtonRig = new THREE.Group();
+newtonGroup.add(newtonRig);
+
+const newtonRigScaleTarget = new THREE.Vector3(1, 1, 1);
+
+const newtonShowState = {
+    active: false,
+    timer: 0,
+    cooldown: 0,
+    lastAutoTrigger: 0,
+    autoInterval: 48,
+    duration: 12
+};
+let storedCameraConfig = null;
+applyNewtonCamState(true);
+
+const controlPanelGroup = new THREE.Group();
+controlPanelGroup.position.set(-5.4, -2.6, 0.78);
+controlPanelGroup.rotation.x = -Math.PI / 8;
+scene.add(controlPanelGroup);
+
+const controlPanelBase = new THREE.Mesh(
+    new THREE.BoxGeometry(1.4, 0.8, 0.28),
+    new THREE.MeshStandardMaterial({
+        color: 0x151d30,
+        metalness: 0.4,
+        roughness: 0.62,
+        emissive: 0x0d1a32,
+        emissiveIntensity: 0.55
+    })
+);
+controlPanelBase.position.set(0, 0, -0.26);
+controlPanelGroup.add(controlPanelBase);
+
+const controlPanelGlowMaterial = new THREE.MeshBasicMaterial({
+    color: 0x58c4ff,
+    transparent: true,
+    opacity: 0.28,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+});
+const controlPanelGlow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), controlPanelGlowMaterial);
+controlPanelGlow.rotation.x = -Math.PI / 2;
+controlPanelGlow.position.set(0, 0, -0.42);
+controlPanelGroup.add(controlPanelGlow);
+
+const controlPanelScreenMaterial = new THREE.MeshStandardMaterial({
+    color: 0x124c94,
+    emissive: 0x0e9fff,
+    emissiveIntensity: 1.2,
+    transparent: true,
+    opacity: 0.74,
+    metalness: 0.3,
+    roughness: 0.24
+});
+const controlPanelScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.85), controlPanelScreenMaterial);
+controlPanelScreen.position.set(0, 0, 0.12);
+controlPanelScreen.rotation.x = Math.PI / 12;
+controlPanelGroup.add(controlPanelScreen);
+
+const controlPanelFrame = new THREE.Mesh(
+    new THREE.TorusGeometry(0.52, 0.022, 16, 60),
+    new THREE.MeshBasicMaterial({
+        color: 0x9de1ff,
+        transparent: true,
+        opacity: 0.46,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+    })
+);
+controlPanelFrame.rotation.x = Math.PI / 2;
+controlPanelFrame.position.set(0, 0.32, 0.18);
+controlPanelGroup.add(controlPanelFrame);
+
+const equationSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: createEquationTexture('F = m·ω²·r', 'Isaac Newton kontrollon orbitën'),
+    transparent: true,
+    opacity: 0.4,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+}));
+equationSprite.scale.set(1.6, 0.8, 1);
+equationSprite.position.set(0, 0.08, 0.44);
+controlPanelGroup.add(equationSprite);
+
+const controlPanelLight = new THREE.PointLight(0x4acfff, 0.0, 6.5, 3.2);
+controlPanelLight.position.set(0, 0.12, 0.42);
+controlPanelGroup.add(controlPanelLight);
+
+const newtonOrbGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+const newtonOrbs = [];
+for (let i = 0; i < 6; i++) {
+    const orbMaterial = new THREE.MeshBasicMaterial({
+        color: 0x78faff,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+    });
+    const orb = new THREE.Mesh(newtonOrbGeometry, orbMaterial);
+    orb.visible = false;
+    newtonRig.add(orb);
+    newtonOrbs.push(orb);
+}
+
+const newtonPlinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.9, 1.2, 0.5, 28),
+    new THREE.MeshStandardMaterial({
+        color: 0x1f2438,
+        metalness: 0.35,
+        roughness: 0.65,
+        emissive: 0x0a0f18,
+        emissiveIntensity: 0.4
+    })
+);
+newtonPlinth.position.set(0, 0, -0.25);
+newtonGroup.add(newtonPlinth);
+
+let newtonMixer = null;
+let newtonModel = null;
+
+const loader = new GLTFLoader();
+loader.load(
+    'model.glb',
+    (gltf) => {
+        newtonModel = gltf.scene;
+        newtonModel.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                if (child.material) {
+                    child.material.side = THREE.FrontSide;
+                }
+            }
+        });
+        const box = new THREE.Box3().setFromObject(newtonModel);
+        const size = box.getSize(new THREE.Vector3());
+        const scaleFactor = size.y > 0 ? 3.4 / size.y : 1.0;
+        newtonModel.scale.setScalar(scaleFactor);
+        box.setFromObject(newtonModel);
+        const center = box.getCenter(new THREE.Vector3());
+        newtonModel.position.sub(center.multiplyScalar(1));
+        newtonModel.position.z += size.y * 0.5 * scaleFactor;
+        newtonRig.add(newtonModel);
+
+        if (gltf.animations && gltf.animations.length > 0) {
+            newtonMixer = new THREE.AnimationMixer(newtonModel);
+            gltf.animations.forEach((clip) => {
+                const action = newtonMixer.clipAction(clip);
+                action.play();
+            });
+        }
+    },
+    undefined,
+    (error) => {
+        console.error('Nuk u ngarkua modeli i Isaac Newton:', error);
+    }
+);
+
+function startNewtonShow(manual = false) {
+    if (!newtonModel || newtonShowState.active || newtonShowState.cooldown > 0) {
+        return false;
+    }
+    storedCameraConfig = {
+        azimuth: cameraAzimuthTarget,
+        polar: cameraPolarTarget,
+        distance: cameraDistanceTarget,
+        target: desiredCameraTarget.clone(),
+        perspective: params.perspektiva3D
+    };
+    cameraAzimuthTarget = -120;
+    cameraPolarTarget = 42;
+    cameraDistanceTarget = 12;
+    desiredCameraTarget.set(-6.3, -3.3, 1.2);
+    normalizeAzimuthTarget();
+    if (!params.perspektiva3D) {
+        params.perspektiva3D = true;
+        updateActiveCamera();
+    }
+    newtonShowState.active = true;
+    newtonShowState.timer = 0;
+    newtonShowState.lastAutoTrigger = clock.elapsedTime;
+    newtonShowState.cooldown = manual ? 4 : 6;
+    controlPanelLight.intensity = 2.0;
+    controlPanelGlowMaterial.opacity = 0.5;
+    controlPanelScreenMaterial.emissiveIntensity = 1.65;
+    controlPanelScreenMaterial.opacity = 0.8;
+    equationSprite.material.opacity = 0.82;
+    newtonOrbs.forEach((orb) => {
+        orb.visible = true;
+        orb.material.opacity = 0.5;
+    });
+    applyNewtonCamState(true);
+    return true;
+}
+
+function stopNewtonShow(fromManual = false) {
+    if (!newtonShowState.active) {
+        return false;
+    }
+    newtonShowState.active = false;
+    newtonShowState.timer = 0;
+    newtonShowState.cooldown = fromManual ? 2.5 : 5.5;
+    newtonShowState.lastAutoTrigger = clock.elapsedTime;
+    if (storedCameraConfig) {
+        cameraAzimuthTarget = storedCameraConfig.azimuth;
+        cameraPolarTarget = storedCameraConfig.polar;
+        cameraDistanceTarget = storedCameraConfig.distance;
+        desiredCameraTarget.copy(storedCameraConfig.target);
+        normalizeAzimuthTarget();
+        if (params.perspektiva3D !== storedCameraConfig.perspective) {
+            params.perspektiva3D = storedCameraConfig.perspective;
+            updateActiveCamera();
+        }
+    } else {
+        desiredCameraTarget.copy(originCameraTarget);
+    }
+    storedCameraConfig = null;
+    applyNewtonCamState(true);
+    return true;
+}
+
+const gridHelper = new THREE.GridHelper(24, 24, 0x2e6cf6, 0x1a294d);
+gridHelper.rotation.x = Math.PI / 2; // rrafshi XY
+gridHelper.material.transparent = true;
+gridHelper.material.opacity = 0.22;
+gridHelper.material.depthWrite = false;
+scene.add(gridHelper);
+
+const axesHelper = new THREE.AxesHelper(6);
+axesHelper.material.transparent = true;
+axesHelper.material.opacity = 0.45;
+scene.add(axesHelper);
+
+function createStarField() {
+    const count = 1500;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 220;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 220;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 220;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const material = new THREE.PointsMaterial({ color: 0xffffff, size: 0.55, depthWrite: false, opacity: 0.9, transparent: true });
+    const stars = new THREE.Points(geometry, material);
+    stars.renderOrder = -1;
+    return stars;
+}
+const starField = createStarField();
+scene.add(starField);
+
+const orbitDecorGroup = new THREE.Group();
+scene.add(orbitDecorGroup);
+
+const orbitDisk = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 80),
+    new THREE.MeshBasicMaterial({
+        color: 0x0e3d75,
+        transparent: true,
+        opacity: 0.28,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+    })
+);
+orbitDecorGroup.add(orbitDisk);
+
+const orbitGlow = new THREE.Mesh(
+    new THREE.RingGeometry(0.86, 1.05, 128),
+    new THREE.MeshBasicMaterial({
+        color: 0x6ed3ff,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    })
+);
+orbitDecorGroup.add(orbitGlow);
+
+const orbitPulse = new THREE.Mesh(
+    new THREE.RingGeometry(1.08, 1.24, 128),
+    new THREE.MeshBasicMaterial({
+        color: 0x9dffe0,
+        transparent: true,
+        opacity: 0.16,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    })
+);
+orbitDecorGroup.add(orbitPulse);
+
+const ORBIT_SEGMENTS = 128;
+const orbitPositions = new Float32Array((ORBIT_SEGMENTS + 1) * 3);
+const orbitGeometry = new THREE.BufferGeometry();
+orbitGeometry.setAttribute('position', new THREE.BufferAttribute(orbitPositions, 3));
+const orbitMaterial = new THREE.LineBasicMaterial({
+    color: 0x6aa4ff,
+    linewidth: 1,
+    transparent: true,
+    opacity: 0.5
+});
+orbitMaterial.depthWrite = false;
+const orbitLine = new THREE.LineLoop(orbitGeometry, orbitMaterial);
+scene.add(orbitLine);
+
+function updateOrbitGeometry(radius) {
+    for (let i = 0; i <= ORBIT_SEGMENTS; i++) {
+        const t = (i / ORBIT_SEGMENTS) * Math.PI * 2;
+        orbitPositions[i * 3] = radius * Math.cos(t);
+        orbitPositions[i * 3 + 1] = radius * Math.sin(t);
+        orbitPositions[i * 3 + 2] = 0;
+    }
+    orbitGeometry.attributes.position.needsUpdate = true;
+}
+updateOrbitGeometry(params.rrezja);
+
+function updateOrbitDecor(radius) {
+    orbitDecorGroup.scale.set(radius, radius, radius);
+}
+updateOrbitDecor(params.rrezja);
+
+const centerMaterial = new THREE.MeshPhongMaterial({ color: 0xf6f8ff, emissive: 0x182040, shininess: 80 });
+centerMaterial.emissiveIntensity = 0.45;
+const centerSphere = new THREE.Mesh(new THREE.SphereGeometry(0.35, 32, 32), centerMaterial);
+scene.add(centerSphere);
+
+const objectMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0xffd959,
+    emissive: 0x331800,
+    roughness: 0.35,
+    metalness: 0.2,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.25
+});
+objectMaterial.emissiveIntensity = 0.85;
+const orbitingSphere = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), objectMaterial);
+scene.add(orbitingSphere);
+
+const trailMaxPoints = 100;
+const trailPositions = new Float32Array(trailMaxPoints * 3);
+const trailGeometry = new THREE.BufferGeometry();
+trailGeometry.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
+trailGeometry.setDrawRange(0, 0);
+const trailMaterial = new THREE.LineBasicMaterial({
+    color: 0x4dffbf,
+    linewidth: 2,
+    transparent: true,
+    opacity: 0.85
+});
+trailMaterial.depthWrite = false;
+trailMaterial.blending = THREE.AdditiveBlending;
+const trailLine = new THREE.Line(trailGeometry, trailMaterial);
+scene.add(trailLine);
+const trailPoints = [];
+
+function pushTrailPoint(vec) {
+    trailPoints.push(vec.clone());
+    if (trailPoints.length > trailMaxPoints) {
+        trailPoints.shift();
+    }
+    for (let i = 0; i < trailPoints.length; i++) {
+        const p = trailPoints[i];
+        trailPositions[i * 3] = p.x;
+        trailPositions[i * 3 + 1] = p.y;
+        trailPositions[i * 3 + 2] = p.z;
+    }
+    trailGeometry.setDrawRange(0, trailPoints.length);
+    trailGeometry.attributes.position.needsUpdate = true;
+}
+
+const centripetalArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 0.1, 0x3ea5ff, 0.35, 0.22);
+const centrifugalArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 0.1, 0xff4d4d, 0.3, 0.18);
+const velocityArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 0.1, 0x20ff9b, 0.3, 0.18);
+scene.add(centripetalArrow, centrifugalArrow, velocityArrow);
+
+function updateVisibility() {
+    orbitLine.visible = params.shfaqRrugen;
+    trailLine.visible = params.shfaqRrugen;
+    orbitDecorGroup.visible = params.shfaqRrugen;
+    centripetalArrow.visible = params.shfaqForcenCentripetale;
+    centrifugalArrow.visible = params.shfaqForcenCentrifugale;
+    velocityArrow.visible = params.shfaqShpejtesine;
+    applyNewtonCamState();
+}
+updateVisibility();
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
+function resetSimulation() {
+    params.rrezja = 4.0;
+    params.omega = 1.5;
+    params.masa = 1.0;
+    params.koha = 0.0;
+    trailPoints.length = 0;
+    trailGeometry.setDrawRange(0, 0);
+    updateOrbitGeometry(params.rrezja);
+    updateOrbitDecor(params.rrezja);
+    updateInfoPanel();
+}
+
+const clock = new THREE.Clock();
+let lastRadius = params.rrezja;
+
+function updateInfoPanel() {
+    const Fc = params.masa * params.omega * params.omega * params.rrezja;
+    const v = params.omega * params.rrezja;
+    const T = params.omega !== 0 ? (2 * Math.PI / Math.abs(params.omega)) : Infinity;
+    const ac = params.rrezja !== 0 ? (v * v / params.rrezja) : 0;
+    const newtonStatus = newtonShowState.active ? 'Shfaqje në vazhdim' : (newtonShowState.cooldown > 0 ? 'Në ngrohje' : 'Gati');
+    const newtonClass = newtonShowState.active ? 'on' : (newtonShowState.cooldown > 0 ? 'cooldown' : 'off');
+    const musicStatus = params.muzikeAktive ? 'On' : 'Off';
+
+    infoEl.innerHTML = `
+        <div class="metric-block">
+            <span class="metric-label">Forca centripetale</span>
+            <span class="metric-value">${Fc.toFixed(2)}<span class="unit">N</span></span>
+            <span class="metric-sub">F = m · ω² · r</span>
+        </div>
+        <div class="metric-block">
+            <span class="metric-label">Shpejtësia tangjente</span>
+            <span class="metric-value">${v.toFixed(2)}<span class="unit">m/s</span></span>
+            <span class="metric-sub">a₍c₎ = ${ac.toFixed(2)} m/s²</span>
+        </div>
+        <div class="metric-block">
+            <span class="metric-label">Parametrat aktivë</span>
+            <span class="metric-sub">m = ${params.masa.toFixed(2)} kg | ω = ${params.omega.toFixed(2)} rad/s</span>
+            <span class="metric-sub">r = ${params.rrezja.toFixed(2)} m | T = ${Number.isFinite(T) ? T.toFixed(2) : '&infin;'} s</span>
+            <span class="metric-sub">t = ${params.koha.toFixed(1)} s</span>
+        </div>`;
+
+    statusEl.innerHTML = `
+        <div class="status-title">Gjendja aktuale</div>
+        <div class="status-row"><span class="status-label">Pauzuar</span><span class="status-value ${params.pauzuar ? 'off' : 'on'}">${params.pauzuar ? 'PO' : 'JO'}</span></div>
+        <div class="status-row"><span class="status-label">Kamera</span><span class="status-value">${params.perspektiva3D ? '3D · Perspektivë' : '2D · Ortho'}</span></div>
+        <div class="status-row"><span class="status-label">F. centripetale</span><span class="status-value ${params.shfaqForcenCentripetale ? 'on' : 'off'}">${params.shfaqForcenCentripetale ? 'On' : 'Off'}</span></div>
+        <div class="status-row"><span class="status-label">F. centrifugale</span><span class="status-value ${params.shfaqForcenCentrifugale ? 'on' : 'off'}">${params.shfaqForcenCentrifugale ? 'On' : 'Off'}</span></div>
+        <div class="status-row"><span class="status-label">Shpejtësia</span><span class="status-value ${params.shfaqShpejtesine ? 'on' : 'off'}">${params.shfaqShpejtesine ? 'On' : 'Off'}</span></div>
+        <div class="status-row"><span class="status-label">Rruga orbitës</span><span class="status-value ${params.shfaqRrugen ? 'on' : 'off'}">${params.shfaqRrugen ? 'On' : 'Off'}</span></div>
+        <div class="status-row"><span class="status-label">Newton</span><span class="status-value ${newtonClass}">${newtonStatus}</span></div>
+    <div class="status-row"><span class="status-label">Newton Cam</span><span class="status-value ${params.shfaqNewtonCam ? (newtonShowState.active ? 'on' : 'cooldown') : 'off'}">${params.shfaqNewtonCam ? (newtonShowState.active ? 'LIVE' : 'Standby') : 'Off'}</span></div>
+    <div class="status-row"><span class="status-label">Muzika</span><span class="status-value ${params.muzikeAktive ? 'on' : 'off'}">${musicStatus}</span></div>`;
+}
+updateInfoPanel();
+
+function updateArrows(position, Fc, v) {
+    const centripetalDir = position.clone().multiplyScalar(-1);
+    const distance = centripetalDir.length();
+    if (distance > 1e-6) {
+        centripetalDir.normalize();
+        const centripetalLength = Math.max(0.05, Math.abs(Fc * params.shkallaVizuale));
+        centripetalArrow.position.copy(position);
+        centripetalArrow.setDirection(centripetalDir);
+        centripetalArrow.setLength(centripetalLength, 0.35, 0.18);
+
+        const centrifugalDir = centripetalDir.clone().multiplyScalar(-1);
+        const centrifugalLength = centripetalLength;
+        centrifugalArrow.position.copy(position);
+        centrifugalArrow.setDirection(centrifugalDir);
+        centrifugalArrow.setLength(centrifugalLength, 0.3, 0.16);
+
+        const tangentialDir = centripetalDir.clone().cross(upVector).normalize();
+        if (params.omega < 0) tangentialDir.multiplyScalar(-1);
+        const velocityLength = Math.max(0.05, Math.abs(v) * 0.6);
+        velocityArrow.position.copy(position);
+        velocityArrow.setDirection(tangentialDir);
+        velocityArrow.setLength(velocityLength, 0.32, 0.18);
+    }
+}
+
+function stepSimulation(delta) {
+    if (!params.pauzuar) {
+        params.koha += delta;
+    }
+
+    const angle = params.omega * params.koha;
+    const x = params.rrezja * Math.cos(angle);
+    const y = params.rrezja * Math.sin(angle);
+    const position = new THREE.Vector3(x, y, 0);
+    orbitingSphere.position.copy(position);
+
+    if (!params.pauzuar) {
+        pushTrailPoint(position);
+    }
+
+    const Fc = params.masa * params.omega * params.omega * params.rrezja;
+    const v = params.omega * params.rrezja;
+    updateArrows(position, Fc, v);
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    const delta = clock.getDelta();
+    const elapsed = clock.elapsedTime;
+
+    if (!newtonShowState.active && newtonShowState.cooldown > 0) {
+        newtonShowState.cooldown = Math.max(0, newtonShowState.cooldown - delta);
+    }
+
+    cameraAzimuth += (cameraAzimuthTarget - cameraAzimuth) * 0.1;
+    cameraPolar += (cameraPolarTarget - cameraPolar) * 0.1;
+    cameraDistance += (cameraDistanceTarget - cameraDistance) * 0.1;
+    cameraTarget.lerp(desiredCameraTarget, 0.1);
+    cameraPolar = clamp(cameraPolar, 10, 170);
+    cameraDistance = clamp(cameraDistance, minCameraDistance, maxCameraDistance);
+    if (!Number.isFinite(cameraAzimuth)) {
+        cameraAzimuth = 0;
+    }
+    cameraAzimuth = ((cameraAzimuth % 360) + 360) % 360;
+
+    if (params.rrezja !== lastRadius) {
+        updateOrbitGeometry(params.rrezja);
+        updateOrbitDecor(params.rrezja);
+        lastRadius = params.rrezja;
+    }
+
+    nebulaUniforms.time.value = elapsed;
+
+    starField.rotation.z += 0.00035;
+    starField.rotation.x += 0.00017;
+
+    orbitDecorGroup.rotation.z += delta * 0.45;
+    orbitDecorGroup.position.z = Math.sin(elapsed * 0.65) * 0.08;
+    orbitGlow.material.opacity = 0.2 + Math.sin(elapsed * 1.8) * 0.08;
+    orbitPulse.material.opacity = 0.13 + Math.sin(elapsed * 1.35) * 0.08;
+    orbitDisk.material.opacity = 0.23 + Math.sin(elapsed * 1.05) * 0.06;
+
+    const spherePulse = 1 + Math.sin(elapsed * 3.0) * 0.08;
+    orbitingSphere.scale.setScalar(spherePulse);
+    objectMaterial.emissiveIntensity = 0.78 + Math.sin(elapsed * 2.2) * 0.22;
+    centerMaterial.emissiveIntensity = 0.44 + Math.sin(elapsed * 1.6) * 0.14;
+    centerSphere.rotation.z += delta * 0.35;
+
+    accentLight.position.x = Math.cos(elapsed * 0.6) * 7;
+    accentLight.position.y = Math.sin(elapsed * 0.6) * 7;
+    accentLight.position.z = 4.4 + Math.sin(elapsed * 1.1) * 1.2;
+    accentLight.intensity = 0.32 + Math.sin(elapsed * 2.2) * 0.08;
+    const accentHue = (elapsed * 0.04) % 1;
+    accentLight.color.setHSL(accentHue, 0.65, 0.6);
+    rimLight.intensity = 0.44 + Math.sin(elapsed * 1.5) * 0.08;
+
+    if (newtonMixer) {
+        newtonMixer.update(delta);
+    }
+    if (newtonModel) {
+        if (newtonShowState.active) {
+            newtonShowState.timer += delta;
+            const t = newtonShowState.timer;
+
+            const danceRadiusX = 0.35;
+            const danceRadiusY = 0.24;
+            newtonRig.position.set(
+                Math.sin(t * 2.8) * danceRadiusX,
+                Math.sin(t * 2.1 + Math.PI / 3) * danceRadiusY,
+                0.2 + Math.sin(t * 6.2) * 0.25
+            );
+            newtonRig.rotation.set(
+                Math.sin(t * 2.4) * 0.22,
+                Math.sin(t * 4.5) * 0.62,
+                Math.cos(t * 3.1) * 0.18
+            );
+            newtonRig.scale.setScalar(1.0 + Math.sin(t * 3.4) * 0.08);
+
+            const beat = 0.6 + Math.sin(t * 3.2) * 0.4;
+            characterKeyLight.intensity = 1.18 + beat * 0.48;
+            characterFillLight.intensity = 0.46 + beat * 0.32;
+            characterKeyLight.color.setHSL(0.08 + 0.08 * Math.sin(t * 1.6), 0.75, 0.62);
+            characterFillLight.color.setHSL(0.52 + 0.12 * Math.cos(t * 1.2), 0.7, 0.58);
+            newtonHaloLight.intensity = 1.4 + Math.sin(t * 3.1) * 0.5;
+            newtonHaloLight.color.setHSL(0.55 + Math.sin(t * 0.9) * 0.08, 0.8, 0.62);
+
+            controlPanelLight.intensity = 1.9 + Math.sin(t * 5.0) * 0.9;
+            controlPanelGlowMaterial.opacity = 0.42 + Math.sin(t * 3.0) * 0.26;
+            controlPanelScreenMaterial.emissiveIntensity = 1.5 + Math.sin(t * 4.0) * 0.7;
+            controlPanelScreenMaterial.opacity = 0.74 + Math.sin(t * 3.8) * 0.1;
+            equationSprite.material.opacity = 0.65 + Math.sin(t * 4.2) * 0.28;
+            equationSprite.material.rotation += delta * 1.6;
+            controlPanelGroup.rotation.z = Math.sin(t * 1.8) * 0.22;
+            controlPanelGroup.position.z = 0.82 + Math.sin(t * 3.6) * 0.14;
+
+            newtonOrbs.forEach((orb, i) => {
+                orb.visible = true;
+                const orbitPhase = t * 4.2 + i * (Math.PI * 2 / newtonOrbs.length);
+                const radius = 0.55 + Math.sin(t * 2.2 + i) * 0.1;
+                orb.position.set(
+                    Math.cos(orbitPhase) * radius,
+                    Math.sin(orbitPhase) * radius,
+                    0.3 + Math.sin(orbitPhase * 1.7) * 0.24
+                );
+                const hue = (0.5 + Math.sin(t * 0.8 + i) * 0.3 + i * 0.05) % 1;
+                orb.material.color.setHSL(hue, 0.85, 0.65);
+                orb.material.opacity = 0.45 + Math.sin(t * 6.0 + i) * 0.3;
+            });
+
+            if (newtonShowState.timer >= newtonShowState.duration) {
+                stopNewtonShow();
+            }
+        } else {
+            const idleLift = Math.sin(elapsed * 0.9) * 0.12;
+            newtonRig.position.x += (-newtonRig.position.x) * 0.1;
+            newtonRig.position.y += (-newtonRig.position.y) * 0.1;
+            newtonRig.position.z += (idleLift - newtonRig.position.z) * 0.08;
+
+            const idleRotX = Math.sin(elapsed * 0.7) * 0.08;
+            const idleRotY = Math.sin(elapsed * 0.45) * 0.18;
+            const idleRotZ = Math.cos(elapsed * 0.5) * 0.06;
+            newtonRig.rotation.x += (idleRotX - newtonRig.rotation.x) * 0.08;
+            newtonRig.rotation.y += (idleRotY - newtonRig.rotation.y) * 0.08;
+            newtonRig.rotation.z += (idleRotZ - newtonRig.rotation.z) * 0.08;
+            newtonRig.scale.lerp(newtonRigScaleTarget, 0.1);
+
+            characterKeyLight.intensity += (0.85 - characterKeyLight.intensity) * 0.08;
+            characterFillLight.intensity += (0.4 - characterFillLight.intensity) * 0.08;
+            characterKeyLight.color.set(0xfcd9a6);
+            characterFillLight.color.set(0x6ecbff);
+            newtonHaloLight.intensity += (0.62 - newtonHaloLight.intensity) * 0.08;
+            newtonHaloLight.color.set(0x7ab2ff);
+
+            controlPanelLight.intensity += (0.38 - controlPanelLight.intensity) * 0.08;
+            controlPanelGlowMaterial.opacity += (0.24 - controlPanelGlowMaterial.opacity) * 0.08;
+            controlPanelScreenMaterial.emissiveIntensity += (1.15 - controlPanelScreenMaterial.emissiveIntensity) * 0.08;
+            controlPanelScreenMaterial.opacity += (0.72 - controlPanelScreenMaterial.opacity) * 0.08;
+            equationSprite.material.opacity += (0.38 - equationSprite.material.opacity) * 0.08;
+            equationSprite.material.rotation += delta * 0.6;
+            controlPanelGroup.rotation.z += (Math.sin(elapsed * 0.5) * 0.12 - controlPanelGroup.rotation.z) * 0.1;
+            controlPanelGroup.position.z += (0.78 - controlPanelGroup.position.z) * 0.08;
+
+            newtonOrbs.forEach((orb) => {
+                orb.material.opacity += (0 - orb.material.opacity) * 0.2;
+                if (orb.material.opacity <= 0.02) {
+                    orb.visible = false;
+                }
+            });
+
+            if (!params.pauzuar && (elapsed - newtonShowState.lastAutoTrigger) > newtonShowState.autoInterval && newtonShowState.cooldown <= 0) {
+                startNewtonShow();
+            }
+        }
+
+        tempVec3c.copy(newtonGroup.position).add(newtonRig.position);
+        tempVec3d.copy(tempVec3c).add(newtonCamOffset);
+        newtonCamera.position.lerp(tempVec3d, 0.12);
+        tempVec3d.copy(tempVec3c).add(newtonCamLookOffset);
+        newtonCamera.lookAt(tempVec3d);
+
+        tempVec3.copy(tempVec3c);
+        tempVec3.z += 1.2;
+        if (newtonShowState.active) {
+            desiredCameraTarget.lerp(tempVec3, 0.08);
+        }
+        characterKeyLight.target.position.lerp(tempVec3, 0.12);
+        tempVec3b.copy(tempVec3);
+        tempVec3b.z -= 0.4;
+        newtonHaloLight.position.lerp(tempVec3b, 0.1);
+    }
+
+    const bloomBase = params.pauzuar ? 0.58 : 1.08 + Math.sin(elapsed * 0.55) * 0.12;
+    const bloomTarget = bloomBase + (newtonShowState.active ? 0.35 : 0);
+    bloomPass.strength += (bloomTarget - bloomPass.strength) * 0.06;
+    bloomPass.radius = 0.58 + Math.sin(elapsed * 0.45) * 0.07;
+    bloomPass.threshold = 0.18 + (params.shfaqShpejtesine ? 0.05 : 0);
+
+    stepSimulation(delta);
+    updateInfoPanel();
+    updateCamera();
+    renderPass.camera = activeCamera;
+    updateVisibility();
+
+    composer.render();
+    if (params.shfaqNewtonCam) {
+        newtonCamRenderer.render(scene, newtonCamera);
+    }
+}
+animate();
+
+window.addEventListener('resize', () => {
+    const newAspect = window.innerWidth / window.innerHeight;
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    perspectiveCamera.aspect = newAspect;
+    perspectiveCamera.updateProjectionMatrix();
+
+    orthoCamera.left = -frustumSize * newAspect / 2;
+    orthoCamera.right = frustumSize * newAspect / 2;
+    orthoCamera.top = frustumSize / 2;
+    orthoCamera.bottom = -frustumSize / 2;
+    orthoCamera.updateProjectionMatrix();
+
+    composer.setSize(window.innerWidth, window.innerHeight);
+    bloomPass.setSize(window.innerWidth, window.innerHeight);
+    const pixelRatio = renderer.getPixelRatio();
+    fxaaPass.material.uniforms['resolution'].value.set(1 / (window.innerWidth * pixelRatio), 1 / (window.innerHeight * pixelRatio));
+
+    newtonCamRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+    newtonCamRenderer.setSize(NEWTON_CAM_SIZE.width, NEWTON_CAM_SIZE.height);
+    newtonCamera.aspect = NEWTON_CAM_SIZE.width / NEWTON_CAM_SIZE.height;
+    newtonCamera.updateProjectionMatrix();
+
+    updateCamera();
+});
+
+window.addEventListener('keydown', (event) => {
+    const { code } = event;
+    const key = event.key ? event.key.toLowerCase() : '';
+    let handled = true;
+    switch (code) {
+        case 'ArrowUp':
+            params.omega += 0.1;
+            break;
+        case 'ArrowDown':
+            params.omega = Math.max(0.1, params.omega - 0.1);
+            break;
+        case 'ArrowRight':
+            params.rrezja = Math.min(12, params.rrezja + 0.2);
+            break;
+        case 'ArrowLeft':
+            params.rrezja = Math.max(0.5, params.rrezja - 0.2);
+            break;
+        case 'KeyW':
+            params.masa = Math.min(10, params.masa + 0.1);
+            break;
+        case 'KeyS':
+            params.masa = Math.max(0.1, params.masa - 0.1);
+            break;
+        case 'Equal':
+        case 'NumpadAdd':
+            params.shkallaVizuale = Math.min(0.6, params.shkallaVizuale + 0.05);
+            break;
+        case 'Minus':
+        case 'NumpadSubtract':
+            params.shkallaVizuale = Math.max(0.01, params.shkallaVizuale - 0.05);
+            break;
+        case 'KeyA':
+            cameraAzimuthTarget -= 5;
+            normalizeAzimuthTarget();
+            break;
+        case 'KeyD':
+            cameraAzimuthTarget += 5;
+            normalizeAzimuthTarget();
+            break;
+        case 'KeyQ':
+            cameraPolarTarget = clamp(cameraPolarTarget + 4, 10, 170);
+            break;
+        case 'KeyE':
+            cameraPolarTarget = clamp(cameraPolarTarget - 4, 10, 170);
+            break;
+        case 'KeyZ':
+            cameraDistanceTarget = clamp(cameraDistanceTarget - 1, minCameraDistance, maxCameraDistance);
+            break;
+        case 'KeyX':
+            cameraDistanceTarget = clamp(cameraDistanceTarget + 1, minCameraDistance, maxCameraDistance);
+            break;
+        case 'Digit1':
+        case 'Numpad1':
+            params.shfaqForcenCentripetale = !params.shfaqForcenCentripetale;
+            break;
+        case 'Digit2':
+        case 'Numpad2':
+            params.shfaqForcenCentrifugale = !params.shfaqForcenCentrifugale;
+            break;
+        case 'Digit3':
+            params.shfaqShpejtesine = !params.shfaqShpejtesine;
+            break;
+        case 'Digit4':
+            params.shfaqRrugen = !params.shfaqRrugen;
+            break;
+        case 'Digit5':
+            params.perspektiva3D = !params.perspektiva3D;
+            updateActiveCamera();
+            break;
+        case 'KeyM':
+            toggleAmbientMusic();
+            break;
+        case 'KeyC':
+            params.shfaqNewtonCam = !params.shfaqNewtonCam;
+            applyNewtonCamState(true);
+            break;
+        case 'KeyN': {
+            let changed = false;
+            if (newtonShowState.active) {
+                changed = stopNewtonShow(true) || changed;
+            } else {
+                changed = startNewtonShow(true) || changed;
+            }
+            if (changed) {
+                updateInfoPanel();
+            } else {
+                handled = false;
+            }
+            break;
+        }
+        case 'KeyP':
+            params.pauzuar = !params.pauzuar;
+            break;
+        case 'Space':
+            resetSimulation();
+            break;
+        default:
+            if (key === '1') {
+                params.shfaqForcenCentripetale = !params.shfaqForcenCentripetale;
+            } else if (key === '2') {
+                params.shfaqForcenCentrifugale = !params.shfaqForcenCentrifugale;
+            } else if (key === 'm') {
+                toggleAmbientMusic();
+            } else if (key === 'c') {
+                params.shfaqNewtonCam = !params.shfaqNewtonCam;
+                applyNewtonCamState(true);
+            } else {
+                handled = false;
+            }
+            break;
+    }
+
+    if (handled) {
+        event.preventDefault();
+        updateVisibility();
+        updateInfoPanel();
+    }
+});
+</script>
+</body>
+</html>

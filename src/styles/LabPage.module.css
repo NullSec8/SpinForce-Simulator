@@ -1,0 +1,136 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 6vw, 56px);
+}
+
+.intro {
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: 26px;
+  background: rgba(8, 16, 32, 0.8);
+  border: 1px solid rgba(120, 200, 255, 0.22);
+  box-shadow: 0 22px 54px rgba(4, 10, 26, 0.55);
+  display: grid;
+  gap: 14px;
+}
+
+.intro h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4vw, 2.8rem);
+}
+
+.intro p {
+  margin: 0;
+  max-width: 60ch;
+  line-height: 1.68;
+  color: rgba(212, 236, 255, 0.82);
+}
+
+.experiments {
+  display: grid;
+  gap: clamp(18px, 4vw, 28px);
+}
+
+.experimentCard {
+  padding: clamp(20px, 4vw, 28px);
+  border-radius: 22px;
+  background: rgba(12, 24, 44, 0.74);
+  border: 1px solid rgba(120, 210, 255, 0.2);
+  box-shadow: 0 20px 52px rgba(4, 12, 30, 0.55);
+  display: grid;
+  gap: 12px;
+}
+
+.experimentCard header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.experimentCard h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, rgba(132, 220, 255, 0.88), rgba(108, 182, 255, 0.88));
+  color: #031020;
+}
+
+.experimentCard p {
+  margin: 0;
+  color: rgba(208, 232, 255, 0.8);
+  line-height: 1.6;
+}
+
+.experimentCard ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+}
+
+.experimentCard li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  background: rgba(140, 220, 255, 0.16);
+  border: 1px solid rgba(140, 220, 255, 0.25);
+}
+
+.resources {
+  display: grid;
+  gap: 18px;
+}
+
+.resources h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #9de6ff;
+}
+
+.resourceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.resourceCard {
+  display: grid;
+  gap: 8px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: rgba(12, 22, 40, 0.72);
+  border: 1px solid rgba(110, 190, 255, 0.18);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.resourceCard span {
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.resourceCard p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(200, 228, 255, 0.75);
+}
+
+.resourceCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(148, 220, 255, 0.35);
+  box-shadow: 0 20px 40px rgba(2, 10, 28, 0.45);
+}

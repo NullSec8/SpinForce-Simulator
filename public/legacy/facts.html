@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fakte rreth forcave rrethore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        color-scheme: dark;
+    }
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+        font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+        background: #04060f;
+        color: #eaf6ff;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+    #scene-container {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: radial-gradient(circle at 20% 20%, rgba(22, 46, 86, 0.55), transparent 55%),
+                    radial-gradient(circle at 80% 10%, rgba(138, 48, 150, 0.4), transparent 60%),
+                    linear-gradient(160deg, rgba(6, 12, 28, 0.95) 0%, rgba(4, 10, 24, 0.85) 55%, rgba(2, 6, 18, 0.95) 100%);
+    }
+    main {
+        position: relative;
+        z-index: 2;
+        max-width: 980px;
+        margin: 5.5rem auto 4rem;
+        padding: clamp(32px, 4vw, 52px) clamp(20px, 5vw, 60px) clamp(40px, 6vw, 60px);
+        border-radius: 32px;
+        background: rgba(8, 14, 32, 0.48);
+        border: 1px solid rgba(112, 210, 255, 0.18);
+        box-shadow: 0 26px 70px rgba(4, 10, 26, 0.55);
+        backdrop-filter: blur(22px) saturate(135%);
+    }
+    header {
+        position: relative;
+        margin-bottom: 32px;
+    }
+    header::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 28px;
+        background: radial-gradient(circle at 20% 20%, rgba(122, 200, 255, 0.22), transparent 55%),
+                    radial-gradient(circle at 80% 10%, rgba(210, 120, 255, 0.22), transparent 42%);
+        filter: blur(18px);
+        opacity: 0.5;
+        pointer-events: none;
+        z-index: -1;
+    }
+    h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 4vw, 3.4rem);
+        color: #9ae3ff;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    p.intro {
+        font-size: clamp(1.02rem, 2.5vw, 1.18rem);
+        color: rgba(210, 236, 255, 0.88);
+        line-height: 1.7;
+        margin: 20px 0 0;
+        max-width: 48ch;
+    }
+    section.info-section {
+        position: relative;
+        margin-top: clamp(32px, 5vw, 42px);
+        padding: clamp(24px, 4vw, 32px);
+        border-radius: 24px;
+        background: rgba(12, 24, 48, 0.36);
+        border: 1px solid rgba(110, 190, 255, 0.16);
+        box-shadow: 0 24px 46px rgba(6, 10, 24, 0.48);
+        transform: translate3d(0, var(--float-offset, 0px), 0);
+        transition: border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+    section.info-section[data-active="true"] {
+        border-color: rgba(147, 240, 255, 0.65);
+        box-shadow: 0 32px 60px rgba(80, 180, 255, 0.35);
+    }
+    section.info-section::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border-radius: inherit;
+        background: radial-gradient(circle at 40% 0%, rgba(100, 200, 255, var(--glow-opacity, 0.3)), transparent 65%),
+                    radial-gradient(circle at 80% 100%, rgba(220, 140, 255, calc(var(--glow-opacity, 0.3) * 0.7)), transparent 55%);
+        opacity: 0.65;
+        pointer-events: none;
+        z-index: -1;
+    }
+    h2 {
+        margin: 0 0 12px;
+        font-size: clamp(1.4rem, 3.2vw, 1.95rem);
+        color: #ffd66b;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+    }
+    h2 span {
+        font-size: 0.9rem;
+        letter-spacing: 2.6px;
+        color: rgba(255, 246, 210, 0.68);
+    }
+    p, ul {
+        color: rgba(222, 240, 255, 0.86);
+        font-size: 1.02rem;
+        line-height: 1.68;
+        margin: 0 0 14px;
+    }
+    .formula {
+        margin: 18px 0 24px;
+        padding: 18px 24px;
+        border-radius: 18px;
+        background: rgba(24, 56, 108, 0.58);
+        border: 1px solid rgba(140, 220, 255, 0.35);
+        color: #bcf2ff;
+        font-size: 1.1rem;
+        letter-spacing: 0.6px;
+        box-shadow: inset 0 0 28px rgba(80, 160, 255, 0.22);
+    }
+    ul {
+        padding-left: 20px;
+    }
+    li {
+        margin-bottom: 8px;
+    }
+    footer {
+        margin-top: clamp(36px, 5vw, 48px);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+    }
+    footer span {
+        color: rgba(190, 220, 255, 0.75);
+        font-size: 0.95rem;
+        letter-spacing: 0.4px;
+    }
+    .button-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 22px;
+        border-radius: 18px;
+        color: #051020;
+        background: linear-gradient(135deg, #93f0ff, #62a5ff);
+        text-decoration: none;
+        font-weight: 600;
+        letter-spacing: 0.7px;
+        box-shadow: 0 16px 36px rgba(70, 180, 255, 0.38);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .button-link:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 22px 48px rgba(70, 180, 255, 0.48);
+    }
+    @media (max-width: 900px) {
+        main {
+            margin: 4rem 16px 3.5rem;
+        }
+    }
+    @media (max-width: 640px) {
+        main {
+            padding: 28px 20px 40px;
+        }
+        section.info-section {
+            padding: 24px;
+        }
+    }
+</style>
+</head>
+<body>
+<div id="scene-container"></div>
+<main>
+    <header>
+        <h1>Fakte rreth forcave në orbitë</h1>
+        <p class="intro">
+            Kur një objekt lëviz në një rrugë rrethore, ai përjeton një seri forcash dhe përshpejtimesh që punojnë së bashku për ta mbajtur në orbitë. Kjo faqe shpjegon termat kryesorë që sheh në simulim dhe pse janë të rëndësishëm për fizikën e lëvizjes rrethore.
+        </p>
+    </header>
+    <section class="info-section" id="section-centripetal">
+        <h2>Forca centripetale <span>mbledhje e drejtimit drejt qendrës</span></h2>
+        <p>
+            Është forca neto që tërheq objektin drejt qendrës së orbitës. Pa të, objekti do të shkëputej dhe do të vazhdonte në vijë të drejtë sipas ligjit të parë të Newton-it. Në simulim, ajo vizualizohet me shigjetën blu që tregon nga qendra.
+        </p>
+        <div class="formula">F<sub>c</sub> = m · ω² · r</div>
+        <ul>
+            <li><strong>m</strong> – masa e objektit.</li>
+            <li><strong>ω</strong> – shpejtësia këndore (sa shpejt rrotullohet objekti), në radianë për sekondë.</li>
+            <li><strong>r</strong> – rrezja e orbitës.</li>
+        </ul>
+        <p>
+            Sa më i madh të jetë rrezja ose sa më shpejt të rrotullohemi, aq më shumë forcë centripetale kërkohet për të qëndruar në orbitë.
+        </p>
+    </section>
+    <section class="info-section" id="section-centrifugal">
+        <h2>Forca centrifugale <span>perspektiva e observuesit</span></h2>
+        <p>
+            Forca centrifugale është një "forcë inerte" që ndjehet nga vrojtuesi që lëviz bashkë me objektin. Në sistemin e tij referues, duket sikur ka një shtytje që e hedh objektin jashtë orbitës. Në të vërtetë është inerci që vazhdon ta shtyjë objektin në vijë të drejtë, ndërsa forca centripetale e tërheq brenda. Në simulim, shigjeta e kuqe ilustron këtë ndjesi.
+        </p>
+        <div class="formula">F<sub>cf</sub> = m · v² / r</div>
+        <p>
+            Ky expression jep të njëjtën madhësi si forca centripetale, por me drejtim të kundërt. Ajo përdoret për të shpjeguar ndjesinë e "largimit" kur jemi brenda një sistemi rrotullues (p.sh. në një karusel).
+        </p>
+    </section>
+    <section class="info-section" id="section-tangential">
+        <h2>Shpejtësia tangjente <span>drejtimi i lëvizjes momentale</span></h2>
+        <p>
+            Shpejtësia tangjente tregon me sa shpejt lëviz objekti përgjatë trajektores rrethore dhe në cilin drejtim. Është gjithmonë pingul me rrezen. Shigjeta jeshile në simulim tregon këtë vektor.</p>
+        <div class="formula">v = ω · r</div>
+        <p>
+            Nëse forca centripetale do të hiqej papritur, objekti do të vazhdonte të lëvizte në drejtimin e shpejtësisë tangjente – pra, në vijë të drejtë.
+        </p>
+    </section>
+    <section class="info-section" id="section-period">
+        <h2>Faza dhe periudha <span>ritmi i një rrotullimi</span></h2>
+        <p>
+            <strong>Periudha (T)</strong> është koha që i duhet objektit për të bërë një rrotullim të plotë. Ajo lidhet me shpejtësinë këndore përmes T = 2π / ω. Sa më e madhe ω, aq më i vogël T dhe aq më shpejt rrotullohet objekti.
+        </p>
+        <p>
+            <strong>Faza</strong> (këndorja në të cilën ndodhet objekti në një moment) ndihmon të kuptojmë se ku është objekti në orbitë. Në simulim, kjo lidhet me këndin e gjeneruar nga ω · t.
+        </p>
+    </section>
+    <footer>
+        <span>Shijo simulimin dhe eksperimentoni me parametrat për të parë si ndryshojnë këto madhësi.</span>
+        <a class="button-link" href="simulation.html">&#8672; Kthehu tek simulimi</a>
+    </footer>
+</main>
+
+    <script type="importmap">
+    {
+        "imports": {
+        "three": "https://unpkg.com/three@0.182.0/build/three.module.js"
+        }
+    }
+    </script>
+    <script type="module">
+    import * as THREE from 'three';
+
+    const container = document.getElementById('scene-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const clock = new THREE.Clock();
+
+    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 200);
+    const cameraTarget = new THREE.Vector3();
+    let cameraPolar = 18;
+    let cameraAzimuth = -12;
+    let cameraRadius = 18;
+    let cameraPolarTarget = cameraPolar;
+    let cameraAzimuthTarget = cameraAzimuth;
+    let cameraRadiusTarget = cameraRadius;
+
+    function updateCamera() {
+        const phi = THREE.MathUtils.degToRad(90 - cameraPolar);
+        const theta = THREE.MathUtils.degToRad(cameraAzimuth);
+        const x = cameraRadius * Math.sin(phi) * Math.cos(theta);
+        const y = cameraRadius * Math.sin(phi) * Math.sin(theta);
+        const z = cameraRadius * Math.cos(phi);
+        camera.position.set(x, y, z);
+        camera.lookAt(cameraTarget);
+    }
+    updateCamera();
+
+    function createNebula() {
+        const geometry = new THREE.SphereGeometry(80, 64, 64);
+        const uniforms = {
+            time: { value: 0 },
+            colorA: { value: new THREE.Color(0x071328) },
+            colorB: { value: new THREE.Color(0x12305a) },
+            colorC: { value: new THREE.Color(0x4b1160) }
+        };
+        const material = new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            uniforms,
+            vertexShader: /* glsl */`
+                varying vec3 vWorld;
+                void main() {
+                    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+                    vWorld = worldPosition.xyz;
+                    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+                }
+            `,
+            fragmentShader: /* glsl */`
+                varying vec3 vWorld;
+                uniform float time;
+                uniform vec3 colorA;
+                uniform vec3 colorB;
+                uniform vec3 colorC;
+                float noise(vec3 p) {
+                    return sin(p.x) * sin(p.y) * sin(p.z);
+                }
+                void main() {
+                    vec3 nPos = normalize(vWorld);
+                    float bands = smoothstep(-1.0, 1.0, nPos.z);
+                    float swirl = noise(nPos * 6.0 + time * 0.4);
+                    float glow = noise(vec3(length(vWorld.xy) * 0.08, nPos.z * 2.0, time * 0.2));
+                    vec3 col = mix(colorA, colorB, bands);
+                    col = mix(col, colorC, 0.35 + 0.4 * glow);
+                    col += 0.15 * vec3(sin(swirl * 1.2 + time * 0.6));
+                    gl_FragColor = vec4(col, 1.0);
+                }
+            `
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        return { mesh, uniforms };
+    }
+    const nebula = createNebula();
+    scene.add(nebula.mesh);
+
+    function createStarField(count = 1400) {
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const color = new THREE.Color();
+        for (let i = 0; i < count; i++) {
+            const radius = 60 + Math.random() * 60;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos((Math.random() * 2) - 1);
+            positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+            positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+            positions[i * 3 + 2] = radius * Math.cos(phi);
+            color.setHSL(0.55 + Math.random() * 0.2, 0.6 + Math.random() * 0.3, 0.65 + Math.random() * 0.3);
+            colors.set([color.r, color.g, color.b], i * 3);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const material = new THREE.PointsMaterial({
+            size: 0.85,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+        });
+        return new THREE.Points(geometry, material);
+    }
+    const starField = createStarField();
+    scene.add(starField);
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    function createOrbitRing(radius, color, opacity = 0.6) {
+        const geometry = new THREE.RingGeometry(radius * 0.92, radius, 120, 1);
+        const material = new THREE.MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.rotation.x = Math.PI / 2;
+        return mesh;
+    }
+
+    const orbitLayers = [
+        { mesh: createOrbitRing(5.6, 0x63bbff, 0.32), speed: 0.08, offset: 0 },
+        { mesh: createOrbitRing(7.2, 0x7bf8ff, 0.24), speed: -0.05, offset: 0.6 },
+        { mesh: createOrbitRing(9.1, 0xd38fff, 0.18), speed: 0.045, offset: 1.2 }
+    ];
+    orbitLayers.forEach(({ mesh }) => rootGroup.add(mesh));
+
+    function createFlowFieldParticles(count = 600) {
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const offsets = new Float32Array(count);
+        const basePositions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 3 + Math.random() * 8;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            const z = -1.5 + Math.random() * 3;
+            positions[i * 3] = x;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = z;
+            basePositions[i * 3] = x;
+            basePositions[i * 3 + 1] = y;
+            basePositions[i * 3 + 2] = z;
+            offsets[i] = Math.random() * Math.PI * 2;
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('offset', new THREE.BufferAttribute(offsets, 1));
+        geometry.userData.basePositions = basePositions;
+        const material = new THREE.PointsMaterial({
+            color: 0xbaf6ff,
+            size: 0.12,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        return new THREE.Points(geometry, material);
+    }
+    const flowField = createFlowFieldParticles();
+    rootGroup.add(flowField);
+    const flowPositions = flowField.geometry.attributes.position;
+    const flowOffsets = flowField.geometry.attributes.offset.array;
+    const flowBasePositions = flowField.geometry.userData.basePositions;
+
+    const infoOrbs = [];
+    const orbGeometry = new THREE.SphereGeometry(0.26, 24, 24);
+    for (let i = 0; i < 10; i++) {
+        const material = new THREE.MeshBasicMaterial({
+            color: new THREE.Color().setHSL(0.5 + Math.random() * 0.25, 0.8, 0.65),
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        const orb = new THREE.Mesh(orbGeometry, material);
+        orb.userData = {
+            radius: 3.8 + Math.random() * 5.5,
+            speed: 0.5 + Math.random() * 0.6,
+            height: -0.6 + Math.random() * 2.0,
+            phase: Math.random() * Math.PI * 2
+        };
+        infoOrbs.push(orb);
+        rootGroup.add(orb);
+    }
+
+    const sections = Array.from(document.querySelectorAll('section.info-section'));
+    const sectionMeta = sections.map((section) => ({
+        section,
+        floatBase: (Math.random() - 0.5) * 6,
+        glowPhase: Math.random() * Math.PI * 2
+    }));
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            entry.target.dataset.active = entry.isIntersecting ? 'true' : 'false';
+        });
+    }, { threshold: 0.45 });
+    sections.forEach((section) => observer.observe(section));
+
+    const pointerTarget = new THREE.Vector2();
+    const pointerCurrent = new THREE.Vector2();
+    window.addEventListener('pointermove', (event) => {
+        pointerTarget.x = (event.clientX / window.innerWidth) * 2 - 1;
+        pointerTarget.y = (event.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const delta = clock.getDelta();
+        const elapsed = clock.elapsedTime;
+
+        pointerCurrent.lerp(pointerTarget, 0.05);
+
+        cameraAzimuth += (cameraAzimuthTarget - cameraAzimuth) * 0.04;
+        cameraPolar += (cameraPolarTarget - cameraPolar) * 0.04;
+        cameraRadius += (cameraRadiusTarget - cameraRadius) * 0.04;
+        cameraAzimuth += pointerCurrent.x * 0.1;
+        cameraPolar = THREE.MathUtils.clamp(cameraPolar + pointerCurrent.y * 0.08, 10, 60);
+        cameraRadius = THREE.MathUtils.clamp(cameraRadius, 14, 24);
+        updateCamera();
+
+        nebula.uniforms.time.value = elapsed * 0.4;
+        starField.rotation.y += delta * 0.05;
+        starField.rotation.z += delta * 0.018;
+
+        flowField.rotation.z -= delta * 0.1;
+        for (let i = 0; i < flowPositions.count; i++) {
+            const baseIndex = i * 3;
+            const phase = flowOffsets[i];
+            const wobble = Math.sin(elapsed * 0.8 + phase) * 0.18;
+            const scale = 1.02 + wobble * 0.08;
+            flowPositions.setXYZ(
+                i,
+                flowBasePositions[baseIndex] * scale,
+                flowBasePositions[baseIndex + 1] * scale,
+                flowBasePositions[baseIndex + 2] + Math.sin(phase + elapsed * 1.2) * 1.1
+            );
+        }
+        flowPositions.needsUpdate = true;
+
+        orbitLayers.forEach(({ mesh, speed, offset }) => {
+            mesh.rotation.z += speed * delta;
+            mesh.material.opacity = 0.22 + Math.sin(elapsed * 0.6 + offset) * 0.08;
+        });
+
+        infoOrbs.forEach((orb, idx) => {
+            const { radius, speed, height, phase } = orb.userData;
+            const angle = elapsed * speed + phase;
+            orb.position.set(
+                Math.cos(angle) * radius,
+                Math.sin(angle) * radius,
+                height + Math.sin(angle * 1.8) * 0.6
+            );
+            const pulse = 0.38 + Math.sin(elapsed * 2.2 + idx) * 0.18;
+            orb.material.opacity = 0.35 + pulse * 0.45;
+        });
+
+        sectionMeta.forEach((meta) => {
+            const float = Math.sin(elapsed * 0.7 + meta.glowPhase) * 6;
+            const glow = 0.18 + (Math.sin(elapsed * 0.9 + meta.glowPhase) + 1) * 0.28;
+            meta.section.style.setProperty('--float-offset', `${float}px`);
+            meta.section.style.setProperty('--glow-opacity', glow.toFixed(3));
+        });
+
+        rootGroup.rotation.x = THREE.MathUtils.degToRad(12 + pointerCurrent.y * 8);
+        rootGroup.rotation.z = THREE.MathUtils.degToRad(pointerCurrent.x * 12);
+
+        renderer.render(scene, camera);
+    }
+
+    function onResize() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        renderer.setSize(width, height);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', onResize);
+
+    window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowUp') {
+            cameraPolarTarget = THREE.MathUtils.clamp(cameraPolarTarget - 2, 10, 60);
+        } else if (event.key === 'ArrowDown') {
+            cameraPolarTarget = THREE.MathUtils.clamp(cameraPolarTarget + 2, 10, 60);
+        } else if (event.key === 'ArrowLeft') {
+            cameraAzimuthTarget -= 4;
+        } else if (event.key === 'ArrowRight') {
+            cameraAzimuthTarget += 4;
+        } else if (event.key === '+') {
+            cameraRadiusTarget = THREE.MathUtils.clamp(cameraRadiusTarget - 1, 14, 24);
+        } else if (event.key === '-' || event.key === '_') {
+            cameraRadiusTarget = THREE.MathUtils.clamp(cameraRadiusTarget + 1, 14, 24);
+        }
+    });
+
+    onResize();
+    animate();
+    </script>
+
+    </body>
+    </html>

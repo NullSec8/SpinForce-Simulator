@@ -1,0 +1,301 @@
+.container {
+  display: grid;
+  gap: clamp(28px, 5vw, 44px);
+  padding: clamp(28px, 6vw, 64px) clamp(18px, 5vw, 96px) 96px;
+  background: radial-gradient(circle at top right, rgba(38, 80, 160, 0.24), transparent 55%),
+    radial-gradient(circle at bottom left, rgba(20, 120, 200, 0.28), transparent 50%),
+    linear-gradient(150deg, rgba(4, 10, 24, 0.95), rgba(4, 14, 32, 0.94));
+  color: rgba(215, 233, 255, 0.95);
+}
+
+.hero {
+  display: grid;
+  gap: 18px;
+  padding: clamp(28px, 6vw, 60px);
+  border-radius: 30px;
+  background: linear-gradient(135deg, rgba(8, 18, 40, 0.92), rgba(26, 60, 110, 0.88));
+  border: 1px solid rgba(130, 210, 255, 0.28);
+  box-shadow: 0 30px 68px rgba(3, 10, 28, 0.55);
+  animation: fadeIn 500ms ease-out both;
+}
+
+.heroBadge {
+  justify-self: flex-start;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(58, 130, 255, 0.2);
+  border: 1px solid rgba(126, 204, 255, 0.4);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1.2;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 70ch;
+  color: rgba(204, 226, 250, 0.85);
+  line-height: 1.7;
+}
+
+.hero a {
+  color: #8fe6ff;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(126, 204, 255, 0.4);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.primaryAction {
+  background: linear-gradient(135deg, rgba(80, 148, 255, 0.9), rgba(135, 198, 255, 0.85));
+  color: #051326;
+  border-color: rgba(170, 230, 255, 0.55);
+}
+
+.secondaryAction {
+  background: rgba(16, 36, 74, 0.7);
+  color: rgba(210, 234, 255, 0.9);
+}
+
+.primaryAction:hover,
+.secondaryAction:hover {
+  transform: translateY(-2px);
+  border-color: rgba(170, 230, 255, 0.7);
+  box-shadow: 0 14px 28px rgba(8, 26, 60, 0.35);
+}
+
+.panel {
+  display: grid;
+  gap: 20px;
+  padding: clamp(24px, 5vw, 48px);
+  border-radius: 28px;
+  background: rgba(8, 18, 38, 0.82);
+  border: 1px solid rgba(120, 210, 255, 0.18);
+  box-shadow: 0 24px 58px rgba(3, 10, 28, 0.45);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+}
+
+.timelineGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.timelineCard {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(14, 30, 60, 0.76);
+  border: 1px solid rgba(120, 210, 255, 0.16);
+  animation: fadeUp 520ms ease-out both;
+}
+
+.timelineYear {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(158, 218, 255, 0.8);
+}
+
+.timelineCard h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.timelineCard p {
+  margin: 0;
+  color: rgba(198, 224, 248, 0.78);
+  line-height: 1.6;
+}
+
+.highlightGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.highlightCard {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(18, 36, 68, 0.78);
+  border: 1px solid rgba(126, 204, 255, 0.2);
+  animation: fadeIn 540ms ease-out both;
+}
+
+.highlightCard h3 {
+  margin: 0;
+}
+
+.highlightCard ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: rgba(200, 226, 250, 0.78);
+  line-height: 1.6;
+}
+
+.decisionGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.decisionCard {
+  padding: 20px;
+  border-radius: 18px;
+  background: rgba(26, 42, 74, 0.75);
+  border: 1px solid rgba(140, 214, 255, 0.22);
+  animation: fadeRight 560ms ease-out both;
+}
+
+.decisionCard h3 {
+  margin: 0 0 8px;
+}
+
+.decisionCard p {
+  margin: 0;
+  color: rgba(198, 224, 248, 0.78);
+  line-height: 1.6;
+}
+
+.ctaPanel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, rgba(18, 42, 88, 0.9), rgba(40, 90, 150, 0.88));
+}
+
+.ctaPanel::before,
+.ctaPanel::after {
+  content: '';
+  position: absolute;
+  inset: -60px;
+  background: radial-gradient(circle at center, rgba(135, 198, 255, 0.18), transparent 60%);
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.ctaPanel::after {
+  animation-delay: 3s;
+}
+
+.ctaContent {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  max-width: 70ch;
+}
+
+.ctaContent h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+.ctaContent p {
+  margin: 0;
+  color: rgba(210, 234, 255, 0.84);
+  line-height: 1.7;
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeRight {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding-inline: clamp(16px, 6vw, 32px);
+  }
+
+  .hero {
+    padding: clamp(24px, 8vw, 44px);
+  }
+
+  .panel {
+    padding: clamp(20px, 8vw, 40px);
+  }
+
+  .heroActions,
+  .ctaActions {
+    justify-content: center;
+  }
+
+  .primaryAction,
+  .secondaryAction {
+    width: 100%;
+    justify-content: center;
+  }
+}

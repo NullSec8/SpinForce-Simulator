@@ -1,0 +1,208 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 6vw, 64px);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(28px, 5vw, 50px);
+  border-radius: 32px;
+  background: linear-gradient(135deg, rgba(10, 18, 36, 0.92), rgba(16, 32, 56, 0.86));
+  border: 1px solid rgba(110, 190, 255, 0.25);
+  box-shadow: 0 28px 72px rgba(2, 8, 26, 0.6);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  line-height: 1.05;
+  letter-spacing: 1.4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero h1 span {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  color: #8ce8ff;
+}
+
+.hero p {
+  margin: 22px 0 26px;
+  max-width: 54ch;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: rgba(220, 240, 255, 0.82);
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.primaryCta,
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  border-radius: 18px;
+  font-size: 0.98rem;
+  letter-spacing: 0.6px;
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.primaryCta {
+  color: #051222;
+  background: linear-gradient(135deg, rgba(124, 231, 255, 0.96), rgba(104, 172, 255, 0.92));
+  box-shadow: 0 16px 40px rgba(80, 190, 255, 0.42);
+}
+
+.primaryCta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 50px rgba(80, 190, 255, 0.5);
+}
+
+.secondaryCta {
+  color: #8fe8ff;
+  border: 1px solid rgba(150, 220, 255, 0.35);
+  background: rgba(12, 26, 48, 0.55);
+}
+
+.secondaryCta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 50px rgba(40, 120, 220, 0.4);
+}
+
+.heroStats {
+  display: grid;
+  gap: 18px;
+  align-content: flex-start;
+  background: rgba(10, 20, 36, 0.65);
+  border-radius: 24px;
+  border: 1px solid rgba(110, 190, 255, 0.2);
+  padding: 24px;
+  box-shadow: inset 0 0 32px rgba(90, 180, 255, 0.18);
+}
+
+.heroStats div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.statLabel {
+  font-size: 0.78rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.heroStats strong {
+  font-size: 1.8rem;
+  color: #9df6ff;
+  text-shadow: 0 0 18px rgba(120, 210, 255, 0.45);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: clamp(20px, 4vw, 32px);
+}
+
+.card {
+  position: relative;
+  padding: clamp(24px, 4vw, 32px);
+  border-radius: 26px;
+  background: rgba(10, 22, 42, 0.75);
+  border: 1px solid rgba(108, 190, 255, 0.2);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  display: grid;
+  gap: 18px;
+  min-height: 220px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 220px;
+  background: radial-gradient(circle, rgba(136, 220, 255, 0.32), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 56px rgba(4, 12, 28, 0.6);
+  border-color: rgba(136, 220, 255, 0.42);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.card p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: rgba(210, 234, 255, 0.8);
+}
+
+.cardAccent {
+  font-size: 0.9rem;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: rgba(160, 230, 255, 0.7);
+}
+
+.cardLink {
+  font-size: 0.92rem;
+  color: #9df2ff;
+}
+
+.updateBlock {
+  border-radius: 24px;
+  padding: clamp(24px, 4vw, 32px);
+  background: rgba(8, 16, 30, 0.78);
+  border: 1px solid rgba(130, 200, 255, 0.18);
+  box-shadow: 0 22px 52px rgba(4, 10, 26, 0.5);
+}
+
+.updateBlock h3 {
+  margin: 0 0 16px;
+  font-size: 1.3rem;
+  color: #9ae8ff;
+}
+
+.updateBlock ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  color: rgba(210, 236, 255, 0.82);
+  font-size: 0.98rem;
+}
+
+@media (max-width: 880px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .heroStats {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}

@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  font-family: "Outfit", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  background-color: #03060f;
+  color: #e6f6ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+html,
+#root {
+  margin: 0;
+  min-height: 100vh;
+}
+
+body {
+  background: radial-gradient(circle at 20% 15%, rgba(36, 84, 196, 0.28), transparent 55%),
+    radial-gradient(circle at 80% 12%, rgba(191, 89, 255, 0.24), transparent 60%),
+    radial-gradient(circle at 50% 88%, rgba(16, 132, 116, 0.3), transparent 58%),
+    #040713;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button {
+  font-family: inherit;
+}
